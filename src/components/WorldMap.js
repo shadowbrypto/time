@@ -183,9 +183,6 @@ function PersonRow({ person }) {
         <RoleTag as="span" size="sm" role={person.teammate.role} className="mt-1 flex w-fit text-muted-foreground" />
       </span>
       <span className="time-numerals flex shrink-0 items-baseline text-[20px] font-light leading-none tracking-[-0.01em]">
-        {!person.working && (
-          <span aria-hidden="true" className="mr-1.5 h-1.5 w-1.5 self-center rounded-full bg-muted-foreground/60" />
-        )}
         {digits}
         {period && <span className="ml-0.5 text-[11px] font-medium">{period}</span>}
         <span className="sr-only">{person.working ? ", in working hours" : ", off hours"}</span>

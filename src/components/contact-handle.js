@@ -102,6 +102,7 @@ export function ContactHandle({ teammate, className }) {
         aria-label={`Copy ${teammate.name}’s ${platform.label} handle, ${handle}`}
         data-tip={`${platform.label} handle`}
         data-tip-note={notes[status]}
+        data-tip-stays=""
         className={cn(base, className)}
       >
         <span translate="no" className="truncate">

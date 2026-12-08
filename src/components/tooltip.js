@@ -16,7 +16,9 @@ import { ARRIVAL, FADE } from "./motion"
 // A control can also answer a press in its own tip: while it carries
 // `data-tip-note="…"` (a handle that was just copied says "Copied"), the tip
 // shows that note over it at once, with or without a pointer, and puts it
-// away when the note is taken off again.
+// away when the note is taken off again. With `data-tip-stays` as well, the
+// tip is not put away by the press, so the note takes the label's place in
+// the same bubble.
 //
 // It is decoration for sighted pointer and keyboard users: the controls keep
 // their own aria-labels, so the layer itself is hidden from assistive tech.
@@ -47,6 +49,9 @@ export function TooltipLayer() {
   const lastHiddenRef = useRef(0)
   const targetRef = useRef(null)
   const pressedRef = useRef(null)
+  // Whether a bubble is up right now, for the listeners below.
+  const shownRef = useRef(false)
+  shownRef.current = Boolean(tip) && shown
 
   useEffect(() => {
     const canHover = window.matchMedia("(hover: hover)")
@@ -59,10 +64,14 @@ export function TooltipLayer() {
       setTip(null)
     }
 
-    const place = (target, text) => {
+    // `inPlace`: the bubble is already up over this control, so only its
+    // words change; it does not fade in again.
+    const place = (target, text, inPlace = false) => {
       const side = placements[target.getAttribute("data-tip-side")] ? target.getAttribute("data-tip-side") : "top"
-      setShift(0)
-      setShown(false)
+      if (!inPlace) {
+        setShift(0)
+        setShown(false)
+      }
       setTip({ text, side, ...placements[side](target.getBoundingClientRect()) })
     }
 
@@ -92,11 +101,20 @@ export function TooltipLayer() {
     }
     const onPress = (event) => {
       pressedRef.current = event.target.closest ? event.target.closest("[data-tip]") : null
+      // A control that answers in its tip keeps the tip up through the press,
+      // so the answer replaces the words in the same bubble.
+      if (pressedRef.current && pressedRef.current === targetRef.current && pressedRef.current.hasAttribute("data-tip-stays")) return
       hide()
     }
     const onFocus = (event) => {
       const target = event.target.closest ? event.target.closest("[data-tip]") : null
       if (target && event.target.matches(":focus-visible")) show(target)
+    }
+    // Focus leaving the control the tip belongs to puts it away. Focus
+    // leaving some other control (the one pressed before this one) does not.
+    const onBlur = (event) => {
+      const from = event.target.closest ? event.target.closest("[data-tip]") : null
+      if (from === targetRef.current) hide()
     }
     const onKey = (event) => {
       if (event.key === "Escape") hide()
@@ -110,9 +128,10 @@ export function TooltipLayer() {
         const note = target.getAttribute("data-tip-note")
         if (note) {
           clearTimeout(timerRef.current)
+          const inPlace = targetRef.current === target && shownRef.current
           targetRef.current = target
           pressedRef.current = target
-          place(target, note)
+          place(target, note, inPlace)
         } else if (targetRef.current === target) hide()
       })
     }
@@ -121,7 +140,7 @@ export function TooltipLayer() {
 
     document.addEventListener("mouseover", onOver)
     document.addEventListener("focusin", onFocus)
-    document.addEventListener("focusout", hide)
+    document.addEventListener("focusout", onBlur)
     document.addEventListener("pointerdown", onPress)
     document.addEventListener("keydown", onKey)
     window.addEventListener("scroll", hide, true)
@@ -131,7 +150,7 @@ export function TooltipLayer() {
       if (notes) notes.disconnect()
       document.removeEventListener("mouseover", onOver)
       document.removeEventListener("focusin", onFocus)
-      document.removeEventListener("focusout", hide)
+      document.removeEventListener("focusout", onBlur)
       document.removeEventListener("pointerdown", onPress)
       document.removeEventListener("keydown", onKey)
       window.removeEventListener("scroll", hide, true)
