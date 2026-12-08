@@ -92,3 +92,11 @@ test('names a time zone and its offset', () => {
   expect(zoneOffset('Pacific/Honolulu', winter)).toBe('UTC−10');
   expect(zoneOffset('Europe/London', winter)).toBe('UTC+0');
 });
+
+test("signedOffset gives the hours with a sign, and nothing at the same time", async () => {
+  const { signedOffset } = await import("./time")
+  expect(signedOffset(180)).toBe("+3h")
+  expect(signedOffset(-360)).toBe("−6h")
+  expect(signedOffset(330)).toBe("+5.5h")
+  expect(signedOffset(0)).toBe("")
+})

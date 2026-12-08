@@ -27,10 +27,15 @@ There is no backend. The only runtime request to another origin is the sidebar's
 - `src/components/sidebar.js` — `Sidebar`, `TabBar`, `MobileBar`
 - `src/components/theme-provider.js` — light / dark / system; `public/theme-init.js` applies it before first paint
 - `src/components/teammate-tile.js` — one teammate card
+- `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
+- `src/components/day-meter.js` — the card's day ruler (a tick per half hour, orange tick for now) and the status line under it
 - `src/components/contact-handle.js` — `ContactHandle`, `PlatformBadge` (Telegram, Slack, X)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
 - `src/components/presence.js` — the "N working" pill
-- `src/components/WorldMap.js` — solid-country map, night shade, pins, Everyone / Working / Off filter
+- `src/components/WorldMap.js` — the team map: pins, hover card, Everyone / Working / Off filter
+- `src/components/dither-map.js` — the map itself as an ordered dither on a canvas (land, day and night, pointer effects)
+- `src/components/zone-map.js` — head of a time-zone tile: the dithered world on that hour's sky colour, dots gathering on the zone's cities
+- `src/lib/dither.js` — the Bayer thresholds both use
 - `src/components/time-select.js` — the Scheduler's time menus (custom listbox)
 - `src/components/tooltip.js` — one styled tooltip for any element with `data-tip`
 - `src/components/icons.js` — filled navigation glyphs and the shared lucide icon settings

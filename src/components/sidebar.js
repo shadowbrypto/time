@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom"
 import { ChevronLeft, Monitor, Moon, Sun } from "lucide-react"
 import { cn } from "../lib/utils"
 import { clockParts, shortPlace, useNow, viewerCity, viewerPlace } from "../lib/time"
-import { useCityPhoto } from "../lib/city-photo"
+import { CityCode } from "./city-code"
 import { Glyph, utilityIcon } from "./icons"
 import { useThumb } from "./motion"
 import { useTheme } from "./theme-provider"
@@ -93,42 +93,6 @@ const iconDisc =
   "flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 group-hover:bg-foreground/[0.06] group-active:bg-foreground/[0.1] dark:group-hover:bg-white/[0.08] dark:group-active:bg-white/[0.13]"
 const iconCell = "flex h-11 w-11 shrink-0 items-center justify-center"
 
-// A square photo of the viewer's own city. It links to the Wikipedia article
-// it came from, which is the credit. No photo found (or offline): nothing.
-function CityPhoto({ photo, className, focusable = true }) {
-  const [loaded, setLoaded] = useState(false)
-
-  if (photo.status === "none") return null
-
-  return (
-    <a
-      href={photo.page}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={photo.title ? `${photo.title} on Wikipedia, where this photo is from` : undefined}
-      data-tip={photo.title ? `${photo.title}, photo from Wikipedia` : undefined}
-      data-tip-side="right"
-      tabIndex={focusable && photo.status === "ready" ? 0 : -1}
-      className={cn("block shrink-0 overflow-hidden rounded-[8px] bg-muted", className)}
-    >
-      {photo.status === "ready" && (
-        <img
-          src={photo.src}
-          alt=""
-          width={80}
-          height={80}
-          decoding="async"
-          referrerPolicy="no-referrer"
-          draggable={false}
-          onLoad={() => setLoaded(true)}
-          className="h-full w-full object-cover transition-opacity duration-300"
-          style={{ opacity: loaded ? 1 : 0 }}
-        />
-      )}
-    </a>
-  )
-}
-
 // Desktop: a floating panel that narrows to icons.
 export function Sidebar({ className }) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
@@ -136,8 +100,8 @@ export function Sidebar({ className }) {
   const now = useNow()
   const { digits, period } = clockParts(now)
   const city = viewerCity()
-  const photo = useCityPhoto(city)
-  const hasPhoto = photo.status !== "none"
+  const hasPhoto = Boolean(city)
+  const minutes = now.getHours() * 60 + now.getMinutes()
   const activeTheme = themes.find((item) => item.id === theme) || themes[2]
   const nextTheme = nextOf(activeTheme.id)
   const [groupRef, thumb] = useThumb(activeTheme.id)
@@ -232,16 +196,16 @@ export function Sidebar({ className }) {
           {/* Your own clock, on every page. */}
           <div className="relative h-[112px]">
             {/*
-              Expanded: the photo is a square exactly as tall as the three
-              lines beside it. The place sits level with its top edge, the date
+              Expanded: the city's code, in dither, is a square exactly as tall
+              as the three lines beside it. The place sits level with its top edge, the date
               with its bottom edge, and the time, the one large thing, between.
-              Without a photo the text keeps the labels' left edge.
+              Without a known city the text keeps the labels' left edge.
             */}
             <div
               aria-hidden={collapsed ? true : undefined}
               className={cn(label(collapsed), "absolute inset-x-0 bottom-3 flex items-stretch gap-3", !hasPhoto && "pl-[14px]")}
             >
-              <CityPhoto photo={photo} className="h-[72px] w-[72px]" focusable={!collapsed} />
+              {hasPhoto && <CityCode code={shortPlace(city)} minutes={minutes} size={72} />}
               {/*
                 Aligned on the ink, not the line boxes. Each line's box is
                 trimmed to its capital height and baseline (`trimmed`), so the
@@ -269,8 +233,7 @@ export function Sidebar({ className }) {
                 collapsed ? "opacity-100 delay-150 duration-200" : "pointer-events-none opacity-0 duration-100"
               )}
             >
-              {/* Collapsed: photo, the city in short, then the time. */}
-              <CityPhoto photo={photo} className="mx-auto mb-1.5 h-8 w-8" focusable={collapsed} />
+              {/* Collapsed: the city in short, then the time. */}
               {city && (
                 <p translate="no" className="mb-1.5 text-[11px] font-semibold leading-none tracking-[0.04em] text-muted-foreground">
                   {shortPlace(city)}

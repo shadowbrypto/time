@@ -5,7 +5,6 @@ import { cn } from "../lib/utils"
 import {
   clockParts,
   describeDayShift,
-  describeOffset,
   describeTeammate,
   formatClock,
   listNames,
@@ -16,12 +15,15 @@ import {
   zoneName,
   zoneOffset,
 } from "../lib/time"
+import { Globe, Users } from "lucide-react"
 import { Avatar } from "../components/avatar"
+import { utilityIcon } from "../components/icons"
 import { ContactHandle, PlatformBadge } from "../components/contact-handle"
 import { Swap, useThumb } from "../components/motion"
+import { Place, RoleTag } from "../components/meta-line"
 import { PresenceSummary } from "../components/presence"
 import { TeammateTile } from "../components/teammate-tile"
-import { SkyBanner } from "../components/sky-glyph"
+import { ZoneMap } from "../components/zone-map"
 import WorldMap from "../components/WorldMap"
 
 // Order for the "By role" view.
@@ -45,26 +47,37 @@ const byHierarchy = (a, b) => {
 }
 
 const views = [
-  { id: "role", label: "By role" },
-  { id: "time", label: "By time zone" },
+  { id: "role", label: "By role", short: "Roles", icon: Users },
+  { id: "time", label: "By time zone", short: "Time zones", icon: Globe },
 ]
+
+const TRAVEL = "cubic-bezier(0.45, 0, 0.1, 1)"
+const pillOption = "flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"
+
+function PillLabel({ view, count }) {
+  const Mark = view.icon
+  return (
+    <>
+      <Mark {...utilityIcon} size={14} aria-hidden="true" />
+      {view.short}
+      <span className="time-numerals font-normal opacity-70">{count}</span>
+    </>
+  )
+}
 
 // One thumb slides between the options; only its position moves, so a theme
 // change recolours it together with the page.
-function ViewSwitch({ value, onChange }) {
-  const [groupRef, thumb] = useThumb(value)
+function ViewSwitch({ value, onChange, counts }) {
+  const [groupRef, thumb, thumbBox, thumbTravels] = useThumb(value)
+
+  // The same ink pill as the map's filter: icon, name and how many groups.
   return (
     <div
       ref={groupRef}
       role="group"
       aria-label="Arrange teammates"
-      className="relative inline-flex rounded-[10px] bg-muted p-[3px]"
+      className="relative inline-flex rounded-full border border-tile-line bg-surface p-[3px]"
     >
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-0 rounded-[7px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.12)] dark:bg-accent dark:shadow-none"
-        style={thumb}
-      />
       {views.map((view) => (
         <button
           key={view.id}
@@ -72,14 +85,28 @@ function ViewSwitch({ value, onChange }) {
           aria-pressed={value === view.id}
           data-active={value === view.id}
           onClick={() => onChange(view.id)}
-          className={cn(
-            "hit-target relative h-8 rounded-[7px] px-3.5 text-[13px] font-medium transition-colors duration-200",
-            value === view.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-          )}
+          className={cn(pillOption, "hit-target text-muted-foreground transition-colors hover:text-foreground")}
         >
-          {view.label}
+          <PillLabel view={view} count={counts[view.id]} />
         </button>
       ))}
+      <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 rounded-full bg-foreground" style={thumb} />
+      {thumbBox && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex p-[3px] text-background"
+          style={{
+            clipPath: `inset(${thumbBox.y}px ${thumbBox.groupW - thumbBox.x - thumbBox.w}px ${thumbBox.groupH - thumbBox.y - thumbBox.h}px ${thumbBox.x}px round 999px)`,
+            transition: thumbTravels ? `clip-path 280ms ${TRAVEL}` : "none",
+          }}
+        >
+          {views.map((view) => (
+            <span key={view.id} className={pillOption}>
+              <PillLabel view={view} count={counts[view.id]} />
+            </span>
+          ))}
+        </span>
+      )}
     </div>
   )
 }
@@ -173,7 +200,7 @@ function Timeline() {
           minutes: first.minutes,
           surface: surfaceFor(first.minutes),
           working: members.some((person) => person.working),
-          detail: [zoneOffset(first.teammate.timezone, now), day, describeOffset(first.offset)].filter(Boolean).join(", "),
+          detail: [zoneOffset(first.teammate.timezone, now), day].filter(Boolean).join(", "),
           people: members.sort((x, y) => byName(x.teammate, y.teammate)),
         }
       })
@@ -212,7 +239,11 @@ function Timeline() {
         <h2 id="teammates-heading" className="sr-only">
           Teammates
         </h2>
-        <ViewSwitch value={view} onChange={setView} />
+        <ViewSwitch
+          value={view}
+          onChange={setView}
+          counts={{ role: new Set(people.map((person) => person.teammate.role)).size, time: groups.length }}
+        />
 
         <Swap id={view} easeHeight>
           {view === "role" ? (
@@ -225,15 +256,21 @@ function Timeline() {
             </ul>
           ) : (
             // One tile per time zone, in a grid, earliest local time first.
-            // Two clearly different parts. The head is that zone's sky right
-            // now, with the zone and its time set over the landscape. The body
+            // Two clearly different parts. The head is the world in dither on
+            // the colour of that zone's sky right now, with dots gathering
+            // where the zone's people are; its name and time sit on the dark
+            // foot of it. The body
             // is plain: the people in it, each on two lines (name and place,
             // then handle and role).
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] items-start gap-3">
               {groups.map((group) => (
                 <li key={group.key} className="overflow-hidden rounded-2xl border border-tile-line bg-surface">
-                  <div className="relative h-[112px] text-white">
-                    <SkyBanner minutes={group.minutes} className="absolute inset-0 h-full w-full" />
+                  <div className="relative h-[128px] text-white">
+                    <ZoneMap
+                      minutes={group.minutes}
+                      timezones={group.people.map(({ teammate }) => teammate.timezone)}
+                      className="absolute inset-0 h-full w-full"
+                    />
                     <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 pb-3">
                       <div className="min-w-0">
                         <h3 className="truncate text-[15px] font-semibold leading-tight">{group.name}</h3>
@@ -251,23 +288,28 @@ function Timeline() {
                       </p>
                     </div>
                   </div>
-                  <ul className="flex min-w-0 flex-col gap-3 px-4 py-3.5">
+                  {/* People in one zone are parted by a hairline that starts at
+                      the text, not under the photo, as a system list does. */}
+                  <ul className="flex min-w-0 flex-col px-4 py-1">
                     {group.people.map(({ teammate }) => (
-                      <li key={teammate.id} className="flex min-w-0 items-center gap-3">
+                      <li
+                        key={teammate.id}
+                        className="relative flex min-w-0 items-center gap-3 py-3 before:absolute before:left-12 before:right-0 before:top-0 before:h-px before:bg-border first:before:hidden"
+                      >
                         <span className="relative flex shrink-0">
                           <Avatar teammate={teammate} size={36} />
                           <PlatformBadge teammate={teammate} size={16} className="absolute -bottom-1 -right-1" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline justify-between gap-3">
+                          <div className="flex items-center justify-between gap-3">
                             <h4 translate="no" className="truncate text-[15px] font-semibold leading-tight">
                               {teammate.name}
                             </h4>
-                            <p className="shrink-0 text-[13px] leading-tight text-muted-foreground">{teammate.timezoneDisplay}</p>
+                            <Place place={teammate.timezoneDisplay} className="text-[13px] leading-tight text-muted-foreground" />
                           </div>
-                          <div className="mt-0.5 flex items-baseline justify-between gap-3">
+                          <div className="mt-1.5 flex items-center justify-between gap-3">
                             <ContactHandle teammate={teammate} className="min-w-0 text-muted-foreground" />
-                            <p className="shrink-0 truncate text-[13px] leading-tight text-muted-foreground">{teammate.role}</p>
+                            <RoleTag role={teammate.role} className="shrink-0 text-muted-foreground" />
                           </div>
                         </div>
                       </li>
@@ -282,7 +324,7 @@ function Timeline() {
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Where everyone is</h2>
+          <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Team map</h2>
         </div>
         <WorldMap now={now} people={people} />
       </section>

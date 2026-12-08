@@ -38,7 +38,7 @@ const blend = (a, b, t) => {
   return `rgb(${x.map((value, index) => Math.round(value + (y[index] - value) * t)).join(" ")})`
 }
 
-function skyAt(minutes) {
+export function skyAt(minutes) {
   const next = skies.findIndex(([at]) => at > minutes)
   const [from, to] = [skies[Math.max(0, next - 1)], skies[next === -1 ? skies.length - 1 : next]]
   const t = to[0] === from[0] ? 0 : (minutes - from[0]) / (to[0] - from[0])

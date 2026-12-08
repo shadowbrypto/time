@@ -183,6 +183,14 @@ export function describeOffset(offsetMinutes) {
   return `${numberFormat.format(hours)} ${hours === 1 ? "hr" : "hrs"} ${direction}`
 }
 
+// The same offset at its shortest, in hours with its sign: "+3h", "−6h",
+// "+5.5h". The unit keeps "(+3)" from reading as "and 3 others". Nothing for
+// someone on the viewer's own clock.
+export function signedOffset(offsetMinutes) {
+  if (offsetMinutes === 0) return ""
+  return `${offsetMinutes > 0 ? "+" : "−"}${numberFormat.format(Math.abs(offsetMinutes) / 60)}h`
+}
+
 export const describeDayShift = (dayShift) =>
   dayShift > 0 ? "tomorrow" : dayShift < 0 ? "yesterday" : ""
 

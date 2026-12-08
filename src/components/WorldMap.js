@@ -1,19 +1,21 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { geoCircle, geoEquirectangular, geoPath } from "d3-geo"
-import { feature, mesh } from "topojson-client"
+import { geoEquirectangular, geoPath } from "d3-geo"
+import { feature } from "topojson-client"
 import { Moon, RotateCw } from "lucide-react"
+import { Place, RoleTag } from "./meta-line"
 import { cn } from "../lib/utils"
-import { clockParts, formatClock } from "../lib/time"
+import { clockParts, formatClock, zoneOffset } from "../lib/time"
 import { Avatar } from "./avatar"
+import { DitherMap } from "./dither-map"
 import { useListPresence, useThumb } from "./motion"
 
 /*
   The world, lit as it is this minute.
 
-  Countries are solid shapes. The half of the planet facing away from the sun
-  is a flat shade with a crisp outline along the line between day and night.
-  Countries with teammates are a tone stronger.
+  The map itself is an ordered dither (dither-map.js): land is a pattern of
+  dots, countries with teammates are denser, and night thins into day across a
+  band instead of a drawn line.
 
   People sit on the map at their own cities. Where cities crowd (Europe), the
   faces nudge apart just far enough not to overlap, and a short line ties each
@@ -26,9 +28,9 @@ import { useListPresence, useThumb } from "./motion"
 const GEOGRAPHY_URL = `${import.meta.env.BASE_URL}assets/geo/countries-110m.json`
 
 // 78°N to 57°S: the inhabited world, no Antarctica. One unit is 3 degrees.
-const STEP = 3
+export const STEP = 3
 const COLS = 360 / STEP
-const LAT_TOP = 78
+export const LAT_TOP = 78
 const LAT_BOTTOM = -57
 const ROWS = (LAT_TOP - LAT_BOTTOM) / STEP
 const ASPECT = ROWS / COLS
@@ -36,7 +38,7 @@ const ASPECT = ROWS / COLS
 const TRAVEL = "cubic-bezier(0.45, 0, 0.1, 1)"
 const ARRIVAL = "cubic-bezier(0.25, 0.8, 0.25, 1)"
 
-const places = {
+export const places = {
   "Asia/Dubai": { coordinates: [55.2708, 25.2048], country: "United Arab Emirates" },
   "America/New_York": { coordinates: [-74.0059, 40.7128], country: "United States of America" },
   "Pacific/Honolulu": { coordinates: [-157.8583, 21.3099], country: "United States of America" },
@@ -72,21 +74,10 @@ const projection = geoEquirectangular()
   .translate([COLS / 2, LAT_TOP / STEP])
 const path = geoPath(projection)
 
-// The hemisphere facing away from the sun. The fill and the day/night line
-// are separate paths: stroking the filled shape would also draw a line along
-// every map edge it is clipped by.
-function nightShape(sun) {
-  const hemisphere = geoCircle().center([sun[0] + 180, -sun[1]]).radius(90).precision(2)()
-  return {
-    fill: path(hemisphere),
-    line: path({ type: "LineString", coordinates: hemisphere.coordinates[0] }),
-  }
-}
-
-const emptyShapes = { countries: [], borders: "" }
+const emptyShapes = { countries: [] }
 let cachedShapes = null
 
-function useShapes() {
+export function useShapes() {
   const [state, setState] = useState(() =>
     cachedShapes ? { status: "ready", shapes: cachedShapes } : { status: "loading", shapes: emptyShapes }
   )
@@ -109,11 +100,7 @@ function useShapes() {
             d: path(country),
           }))
           .filter((shape) => shape.d)
-        // Only the borders two countries share. Stroking each country instead
-        // would outline coasts and draw a line down the map's left and right
-        // edges, where countries are cut at the date line.
-        const borders = path(mesh(world, world.objects.countries, (a, b) => a !== b)) || ""
-        const shapes = { countries, borders }
+        const shapes = { countries }
         cachedShapes = shapes
         if (!cancelled) setState({ status: "ready", shapes })
       })
@@ -188,14 +175,15 @@ function PersonRow({ person }) {
   const { digits, period } = clockParts(person.local)
   return (
     <li className="flex items-center gap-2.5">
-      <Avatar teammate={person.teammate} size={28} loading="lazy" />
+      {/* The photo is as tall as the name and tag beside it: 16 + 4 + 20. */}
+      <Avatar teammate={person.teammate} size={40} loading="lazy" />
       <span className="min-w-0 flex-1">
-        <span translate="no" className="block truncate text-[13px] font-semibold leading-tight">
+        <span translate="no" className="block truncate text-[14px] font-semibold leading-4">
           {person.teammate.name}
         </span>
-        <span className="block truncate text-[12px] text-muted-foreground">{person.teammate.role}</span>
+        <RoleTag as="span" size="sm" role={person.teammate.role} className="mt-1 flex w-fit text-muted-foreground" />
       </span>
-      <span className="time-numerals flex shrink-0 items-baseline text-[15px]">
+      <span className="time-numerals flex shrink-0 items-baseline text-[20px] font-light leading-none tracking-[-0.01em]">
         {!person.working && (
           <Moon aria-hidden="true" size={11} fill="currentColor" className="mr-1 self-center text-muted-foreground" />
         )}
@@ -304,52 +292,54 @@ function WorldMap({ now, people }) {
   }, [cities, filter, width, mapHeight, avatar, overlap])
 
   const sun = useMemo(() => subsolarPoint(now), [now])
-  const night = useMemo(() => nightShape(sun), [sun])
 
   const open = pins.find((pin) => pin.key === active && pin.visible)
   const openList = useMemo(() => (open ? [open] : []), [open])
   // The popover fades in and out, and leaves from where it was.
   const popovers = useListPresence(openList, (pin) => pin.key, 160)
   const ready = status === "ready" && width > 0
+
+  // The dither answers the pointer and the open pin (see dither-map.js). The
+  // pointer's place is kept in a ref so moving it never re-renders the map.
+  const pointerRef = useRef({ x: 0, y: 0, inside: false, wake: null })
+  const trackPointer = (event) => {
+    if (event.pointerType === "touch") return
+    const box = event.currentTarget.getBoundingClientRect()
+    const at = pointerRef.current
+    at.x = (event.clientX - box.left) / box.width
+    at.y = (event.clientY - box.top) / box.height
+    at.inside = true
+    if (at.wake) at.wake()
+  }
+  const releasePointer = () => {
+    const at = pointerRef.current
+    at.inside = false
+    if (at.wake) at.wake()
+  }
+  const focusKey = open ? open.key : null
+  const focusX = open ? open.dotX / width : 0
+  const focusY = open ? open.dotY / mapHeight : 0
+  const focus = useMemo(() => (focusKey ? { key: focusKey, x: focusX, y: focusY } : null), [focusKey, focusX, focusY])
   return (
     <div>
-      <div ref={wrapRef} className="relative">
+      <div ref={wrapRef} className="relative" onPointerMove={trackPointer} onPointerLeave={releasePointer}>
         <div
           className="relative overflow-hidden rounded-2xl border border-tile-line bg-surface"
           style={{ aspectRatio: `${COLS} / ${ROWS}` }}
         >
           {status === "ready" && (
-            <svg
-              viewBox={`0 0 ${COLS} ${ROWS}`}
-              preserveAspectRatio="none"
-              className="h-full w-full"
-              role="img"
-              aria-label="World map with the night side shaded"
-            >
-              {shapes.countries.map((shape) => (
-                <path
-                  key={shape.id}
-                  d={shape.d}
-                  fill={shape.team ? "hsl(var(--map-team))" : "hsl(var(--map-land))"}
-                />
-              ))}
-              <path
-                d={shapes.borders}
-                fill="none"
-                stroke="hsl(var(--map-border))"
-                strokeWidth={0.75}
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path d={night.fill} fill="hsl(var(--map-night))" />
-              <path
-                d={night.line}
-                fill="none"
-                stroke="hsl(var(--map-night-line))"
-                strokeWidth={1}
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
+            <DitherMap
+              countries={shapes.countries}
+              sun={sun}
+              width={width}
+              unitsWide={COLS}
+              unitsHigh={ROWS}
+              latTop={LAT_TOP}
+              latBottom={LAT_BOTTOM}
+              label="World map with the night side shaded"
+              focus={focus}
+              pointer={pointerRef}
+            />
           )}
 
           {status === "loading" && (
@@ -437,7 +427,8 @@ function WorldMap({ now, people }) {
                   height: avatar,
                   zIndex: pin.key === active ? 20 : 10,
                   opacity: pin.visible ? 1 : 0,
-                  transform: `translate(${pin.x - pin.width / 2}px, ${pin.y - avatar / 2}px) scale(${pin.visible ? 1 : 0.5})`,
+                  // The open pin lifts a little toward the reader.
+                  transform: `translate(${pin.x - pin.width / 2}px, ${pin.y - avatar / 2 - (pin.key === active ? 2 : 0)}px) scale(${!pin.visible ? 0.5 : pin.key === active ? 1.12 : 1})`,
                   transition: `transform 360ms ${TRAVEL}, opacity 200ms ${ARRIVAL}`,
                 }}
               >
@@ -528,15 +519,25 @@ function WorldMap({ now, people }) {
 
         {ready &&
           popovers.map(({ key, item: pin, phase }) => {
-            const below = pin.y <= mapHeight / 2
+            // On a phone the map is too small to carry the card: it docks
+            // under the map, full width, and the map stays in view.
+            const docked = width < 640
+            const below = docked || pin.y <= mapHeight / 2
             return (
               <div
                 key={key}
                 aria-hidden="true"
-                className="pointer-events-none absolute z-30 w-64 rounded-xl border border-border/60 bg-popover p-3 text-popover-foreground shadow-[0_8px_30px_rgb(0_0_0/0.18)]"
+                className={cn(
+                  "pointer-events-none absolute z-30 rounded-xl border border-border/60 bg-popover p-3 text-popover-foreground shadow-[0_8px_30px_rgb(0_0_0/0.18)]",
+                  docked ? "inset-x-0" : "w-72"
+                )}
                 style={{
-                  left: Math.max(0, Math.min(width - 256, pin.x - 128)),
-                  ...(below ? { top: pin.y + avatar / 2 + 8 } : { bottom: mapHeight - pin.y + avatar / 2 + 8 }),
+                  ...(docked
+                    ? { top: mapHeight + 8 }
+                    : {
+                        left: Math.max(0, Math.min(width - 288, pin.x - 144)),
+                        ...(below ? { top: pin.y + avatar / 2 + 8 } : { bottom: mapHeight - pin.y + avatar / 2 + 8 }),
+                      }),
                   opacity: phase === "in" ? 1 : 0,
                   transform: phase === "in" ? "none" : `translateY(${below ? -4 : 4}px)`,
                   transition:
@@ -545,8 +546,12 @@ function WorldMap({ now, people }) {
                       : "opacity 120ms linear, transform 160ms linear",
                 }}
               >
-                <p className="mb-2 text-[13px] font-semibold">{pin.label}</p>
-                <ul className="space-y-2">
+                {/* Where, and its offset, as one quiet line; then the people. */}
+                <div className="mb-2.5 flex items-center justify-between gap-3 text-[12px] leading-4 text-muted-foreground">
+                  <Place place={pin.label} className="min-w-0 font-medium" />
+                  <span className="time-numerals shrink-0">{zoneOffset(pin.shown[0].teammate.timezone, now)}</span>
+                </div>
+                <ul className="space-y-2.5">
                   {pin.shown.map((person) => (
                     <PersonRow key={person.teammate.id} person={person} />
                   ))}

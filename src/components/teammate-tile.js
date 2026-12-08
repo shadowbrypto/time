@@ -1,23 +1,28 @@
 import { memo } from "react"
 import { Moon } from "lucide-react"
 import { cn } from "../lib/utils"
-import { clockParts, describeDayShift, describeOffset, surfaceFor } from "../lib/time"
+import { clockParts, describeDayShift, describeOffset, signedOffset, surfaceFor } from "../lib/time"
 import { Avatar } from "./avatar"
 import { ContactHandle, PlatformBadge } from "./contact-handle"
 import { DayMeter } from "./day-meter"
+import { Place, RoleTag } from "./meta-line"
 
 // One teammate. The time is the hero: large light numerals, as World Clock
 // sets a city's time. The platform they prefer to be reached on sits as a
 // badge on their photo, with the handle as the line under their name; role
-// and place are the quiet line below, and under that a bar shows where they are
+// (a tag) and place (led by a pin) are the quiet line below, and under that a ruler shows where they are
 // in their own day (day-meter.js). The surface is the time of day where they
 // are (night, dawn or dusk, day); a moon marks anyone outside working hours.
 function TeammateTileBase({ teammate, minutes, offset, dayShift, working, local }) {
   const { digits, period } = clockParts(local)
   const day = describeDayShift(dayShift)
-  const where = [teammate.timezoneDisplay, day, describeOffset(offset)].filter(Boolean).join(", ")
+  // Beside the place, how far ahead or behind they are at its shortest:
+  // "(+3h)", "(−9h, yesterday)". Someone on the viewer's own clock gets nothing.
+  const when = [signedOffset(offset), day].filter(Boolean).join(", ")
+  const whenInWords = [offset !== 0 && `${describeOffset(offset)}${offset > 0 ? " of you" : " you"}`, day].filter(Boolean).join(", ")
   const surface = surfaceFor(minutes)
   const muted = surface.dark ? "text-night-muted" : "text-day-muted"
+  const strong = surface.dark ? "text-night-foreground" : "text-day-foreground"
 
   return (
     <li
@@ -48,12 +53,19 @@ function TeammateTileBase({ teammate, minutes, offset, dayShift, working, local 
         </p>
       </div>
 
-      <div className={cn("mt-2.5 flex items-baseline justify-between gap-3 text-[13px]", muted)}>
-        <p className="min-w-0 truncate">{teammate.role}</p>
-        <p className="shrink-0 text-right">{where}</p>
+      {/* When the two cannot share a line, the place drops under the role. */}
+      <div className={cn("mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[13px]", muted)}>
+        <RoleTag role={teammate.role} className="shrink-0" />
+        <Place
+          className="ml-auto"
+          place={teammate.timezoneDisplay}
+          detail={when}
+          tip={whenInWords}
+          strong={strong}
+        />
       </div>
 
-      <DayMeter teammate={teammate} minutes={minutes} ground={surface.style.backgroundColor} muted={muted} />
+      <DayMeter strong={strong} teammate={teammate} minutes={minutes} muted={muted} />
     </li>
   )
 }
