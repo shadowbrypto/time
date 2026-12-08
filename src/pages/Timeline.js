@@ -25,7 +25,6 @@ import { PresenceSummary } from "../components/presence"
 import { TeammateTile } from "../components/teammate-tile"
 import { SectionTitle } from "../components/section-title"
 import { ZoneMap } from "../components/zone-map"
-import { useViewerPlace } from "../lib/viewer-place"
 import WorldMap from "../components/WorldMap"
 
 // Order for the "By role" view.
@@ -217,7 +216,6 @@ function Timeline() {
 
   const working = sorted.filter((person) => person.working).map((person) => person.teammate)
   const { headline, detail, others = [] } = useMemo(() => verdictFor(people, now), [people, now])
-  const { place } = useViewerPlace()
 
   return (
     <div className="space-y-8">
@@ -237,14 +235,7 @@ function Timeline() {
                   index === 1 ? <OthersList key="others" people={others}>{part}</OthersList> : part
                 )}
           </h1>
-          <p className="mt-2 text-muted-foreground">
-            {detail}
-            <span className="md:hidden">
-              {" "}
-              It’s <span className="time-numerals font-medium text-foreground">{formatClock(now)}</span> in{" "}
-              {place}.
-            </span>
-          </p>
+          <p className="mt-2 text-muted-foreground">{detail}</p>
         </div>
         <PresenceSummary working={working} off={[]} />
       </header>

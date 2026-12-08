@@ -151,11 +151,11 @@ export function Sidebar({ className }) {
             data-tip-side={collapsed ? "right" : "bottom"}
             className={cn(iconCell, iconButton, "rounded-full")}
           >
-            {/* The panel glyph in a hairline circle that is always there, so
-                it reads as a button at rest. It says "sidebar" either way
-                round, so it does not turn. */}
-            <span className={cn(iconDisc, "border border-border")}>
-              <PanelLeft aria-hidden="true" {...utilityIcon} size={18} />
+            {/* The panel glyph alone, at the navigation's 16px so it sits
+                with the icons under it. It says "sidebar" either way round,
+                so it does not turn. */}
+            <span className={iconDisc}>
+              <PanelLeft aria-hidden="true" {...utilityIcon} />
             </span>
           </button>
           <span translate="no" className={cn(label(collapsed), "text-[17px] font-semibold tracking-[-0.01em]")}>

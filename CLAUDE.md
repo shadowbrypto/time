@@ -33,7 +33,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/teammate-tile.js` — one teammate card
 - `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
 - `src/components/day-meter.js` — the card's day ruler (a strip of dither that fills up through the working day, one vermilion column for now) and the status line under it
-- `src/components/contact-handle.js` — `ContactHandle`, `PlatformBadge` (Telegram, Slack, X)
+- `src/components/contact-handle.js` — `ContactHandle` (a handle that copies itself on a press), `PlatformBadge` (Telegram, Slack, X)
 - `src/components/section-title.js` — `SectionTitle`: the heading of every page section (dither tick, small capitals, hairline)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
 - `src/components/presence.js` — the "N working" pill
@@ -42,7 +42,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/dither-map.js` — the map itself as an ordered dither on a canvas (land, day and night, pointer effects)
 - `src/components/zone-map.js` — head of a time-zone tile: the dithered world on that hour's sky colour, dots gathering on the zone's cities
 - `src/lib/dither.js` — the Bayer thresholds both use
-- `src/components/tooltip.js` — one styled tooltip for any element with `data-tip`
+- `src/components/tooltip.js` — one styled tooltip for any element with `data-tip` (and `data-tip-note`, a momentary answer to a press such as "Copied")
 - `src/components/icons.js` — filled navigation glyphs and the shared lucide icon settings
 - `src/components/motion.js` — enter/exit and swap helpers (`usePresence`, `useListPresence`, `Swap`) and the sliding thumb of segmented controls (`useThumb`)
 - `src/lib/time.js` — minute clock (`useNow`), offsets, `Intl` formatting (times, hours, numbers, name lists, "All day"), the time-of-day surface (`surfaceFor`)

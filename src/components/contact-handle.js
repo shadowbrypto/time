@@ -18,18 +18,14 @@ function ImageMark({ src, size }) {
   return <img src={src} alt="" width={size} height={size} draggable={false} className="shrink-0" />
 }
 
-// Where each handle leads. Slack has no public profile URL without the
-// workspace, so its handle is copied instead of opened.
 const platforms = {
   telegram: {
     label: "Telegram",
     mark: (size) => <ImageMark src="/assets/brands/telegram.svg" size={size} />,
-    href: (handle) => `https://t.me/${handle}`,
   },
   twitter: {
     label: "X",
     mark: (size) => <XMark size={size} />,
-    href: (handle) => `https://x.com/${handle}`,
   },
   slack: {
     label: "Slack",
@@ -63,40 +59,16 @@ export function PlatformBadge({ teammate, size = 18, className }) {
 const base =
   "hit-target inline-flex max-w-full items-center rounded-[4px] text-[13px] underline-offset-2 hover:underline"
 
-// Words that take the handle's place for a moment. All of them share one
-// cell, so the control is as wide as the longest and nothing beside it moves
-// when one replaces another.
+// What the tooltip says in place of its label once the handle is pressed.
 const notes = {
   copied: "Copied",
   failed: "Couldn’t copy",
 }
 
-function Variants({ handle, status }) {
-  return (
-    <span className="grid min-w-0 text-left">
-      <span
-        translate="no"
-        className="col-start-1 row-start-1 truncate transition-opacity"
-        style={{ opacity: status === "idle" ? 1 : 0 }}
-      >
-        {handle}
-      </span>
-      {Object.entries(notes).map(([id, text]) => (
-        <span
-          key={id}
-          aria-hidden="true"
-          className="col-start-1 row-start-1 truncate transition-opacity"
-          style={{ opacity: status === id ? 1 : 0 }}
-        >
-          {text}
-        </span>
-      ))}
-    </span>
-  )
-}
-
-// A teammate's preferred way to be reached. Telegram and X open the profile;
-// Slack copies the handle, and says so whether it worked or not.
+// A teammate's preferred way to be reached. Whatever the platform, the handle
+// is a button that copies itself: its tooltip names what it is ("Telegram
+// handle") and, on a press, the same tooltip says "Copied" (or that it
+// couldn't) for a moment. The handle itself never changes, so nothing moves.
 export function ContactHandle({ teammate, className }) {
   const [status, setStatus] = useState("idle")
   const contact = teammate.contact
@@ -112,29 +84,12 @@ export function ContactHandle({ teammate, className }) {
 
   const handle = `@${contact.handle}`
 
-  if (platform.href) {
-    return (
-      <a
-        href={platform.href(contact.handle)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Message ${teammate.name} on ${platform.label}, ${handle}`}
-        data-tip={`Open in ${platform.label}`}
-        className={cn(base, className)}
-      >
-        <span translate="no" className="truncate">
-          {handle}
-        </span>
-      </a>
-    )
-  }
-
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(handle)
       setStatus("copied")
     } catch (e) {
-      // Blocked: say so; the handle comes back to select by hand.
+      // Blocked: say so; the handle is still there to select by hand.
       setStatus("failed")
     }
   }
@@ -145,10 +100,13 @@ export function ContactHandle({ teammate, className }) {
         type="button"
         onClick={copy}
         aria-label={`Copy ${teammate.name}’s ${platform.label} handle, ${handle}`}
-        data-tip={status === "idle" ? `Copy ${platform.label} handle` : undefined}
+        data-tip={`${platform.label} handle`}
+        data-tip-note={notes[status]}
         className={cn(base, className)}
       >
-        <Variants handle={handle} status={status} />
+        <span translate="no" className="truncate">
+          {handle}
+        </span>
       </button>
       <span role="status" className="sr-only">
         {status === "copied" && `Copied ${handle}`}

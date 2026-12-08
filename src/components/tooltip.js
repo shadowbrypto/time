@@ -13,6 +13,11 @@ import { ARRIVAL, FADE } from "./motion"
 // tip never pops up over whatever the press just changed (the sidebar toggle
 // would otherwise show "Expand sidebar" over the fading app name).
 //
+// A control can also answer a press in its own tip: while it carries
+// `data-tip-note="…"` (a handle that was just copied says "Copied"), the tip
+// shows that note over it at once, with or without a pointer, and puts it
+// away when the note is taken off again.
+//
 // It is decoration for sighted pointer and keyboard users: the controls keep
 // their own aria-labels, so the layer itself is hidden from assistive tech.
 
@@ -54,6 +59,13 @@ export function TooltipLayer() {
       setTip(null)
     }
 
+    const place = (target, text) => {
+      const side = placements[target.getAttribute("data-tip-side")] ? target.getAttribute("data-tip-side") : "top"
+      setShift(0)
+      setShown(false)
+      setTip({ text, side, ...placements[side](target.getBoundingClientRect()) })
+    }
+
     const show = (target) => {
       if (target === targetRef.current) return
       clearTimeout(timerRef.current)
@@ -61,11 +73,7 @@ export function TooltipLayer() {
       const open = () => {
         if (!target.isConnected) return
         const text = target.getAttribute("data-tip")
-        if (!text) return
-        const side = placements[target.getAttribute("data-tip-side")] ? target.getAttribute("data-tip-side") : "top"
-        setShift(0)
-        setShown(false)
-        setTip({ text, side, ...placements[side](target.getBoundingClientRect()) })
+        if (text) place(target, text)
       }
       const warm = Date.now() - lastHiddenRef.current < WARM_FOR
       if (warm) open()
@@ -94,6 +102,23 @@ export function TooltipLayer() {
       if (event.key === "Escape") hide()
     }
 
+    // A note arrives after the press that hid the tip, so it is shown from
+    // here; the control stays "pressed", so its usual tip does not come back
+    // over the note while the pointer rests on it.
+    const onNote = (records) => {
+      records.forEach(({ target }) => {
+        const note = target.getAttribute("data-tip-note")
+        if (note) {
+          clearTimeout(timerRef.current)
+          targetRef.current = target
+          pressedRef.current = target
+          place(target, note)
+        } else if (targetRef.current === target) hide()
+      })
+    }
+    const notes = typeof MutationObserver === "undefined" ? null : new MutationObserver(onNote)
+    if (notes) notes.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["data-tip-note"] })
+
     document.addEventListener("mouseover", onOver)
     document.addEventListener("focusin", onFocus)
     document.addEventListener("focusout", hide)
@@ -103,6 +128,7 @@ export function TooltipLayer() {
     window.addEventListener("resize", hide)
     return () => {
       clearTimeout(timerRef.current)
+      if (notes) notes.disconnect()
       document.removeEventListener("mouseover", onOver)
       document.removeEventListener("focusin", onFocus)
       document.removeEventListener("focusout", hide)
