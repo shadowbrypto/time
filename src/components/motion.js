@@ -284,3 +284,27 @@ export function useThumb(activeKey) {
     : { opacity: 0 }
   return [ref, style, box, travel]
 }
+
+// A block whose content changes height (a headline that wraps to a second
+// line, a sentence that grows): the block travels to the new height, so what
+// is below it glides instead of jumping. Only the height is clipped, and only
+// while it travels, so focus rings and tooltips are never cut.
+export function EaseHeight({ children, className }) {
+  const innerRef = useRef(null)
+  const [height, setHeight] = useState(null)
+  useLayoutEffect(() => {
+    const inner = innerRef.current
+    if (!inner || typeof ResizeObserver === "undefined") return undefined
+    const observer = new ResizeObserver(() => setHeight(inner.offsetHeight))
+    observer.observe(inner)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div
+      className={className}
+      style={{ height: height === null ? undefined : height, overflowY: "clip", transition: `height ${MOVE}ms ${TRAVEL}` }}
+    >
+      <div ref={innerRef}>{children}</div>
+    </div>
+  )
+}

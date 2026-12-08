@@ -7,7 +7,7 @@
   A surface's lightness is the local time of day there (night, dawn or dusk,
   day), on tiles, on the Scheduler's tracks and on the map alike. Vermilion is
   reserved for "now" and for what you have picked. Green only ever means
-  "in working hours"; a moon marks someone who is off.
+  "in working hours"; someone who is off gets the same dot in grey.
 */
 @layer base {
   :root {

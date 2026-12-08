@@ -5,6 +5,7 @@ import { cn } from "../lib/utils"
 import { clockParts, shortPlace, useNow } from "../lib/time"
 import { useViewerPlace } from "../lib/viewer-place"
 import { CityCode } from "./city-code"
+import { SectionTitle } from "./section-title"
 import { SideArt } from "./side-art"
 import { Glyph, utilityIcon } from "./icons"
 import { MOVE, TRAVEL, useThumb } from "./motion"
@@ -387,9 +388,9 @@ export function PhoneClock({ className }) {
   const minutes = now.getHours() * 60 + now.getMinutes()
   return (
     <section aria-labelledby="your-time-heading" className={cn("space-y-3 md:hidden", className)}>
-      <h2 id="your-time-heading" className="text-[20px] font-semibold tracking-[-0.01em]">
-        Your time
-      </h2>
+      <div className="flex">
+        <SectionTitle id="your-time-heading">Your time</SectionTitle>
+      </div>
       <div className="relative flex h-[104px] items-center gap-3 overflow-hidden rounded-2xl border border-tile-line bg-surface px-4">
         <SideArt coordinates={coordinates} className="pointer-events-none absolute -right-12 bottom-0" />
         {city && <CityCode code={shortPlace(city)} minutes={minutes} size={72} className="relative" />}

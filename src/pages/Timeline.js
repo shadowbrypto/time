@@ -22,6 +22,7 @@ import { MOVE, Swap, TRAVEL, useThumb } from "../components/motion"
 import { Place, RoleTag } from "../components/meta-line"
 import { PresenceSummary } from "../components/presence"
 import { TeammateTile } from "../components/teammate-tile"
+import { SectionTitle } from "../components/section-title"
 import { ZoneMap } from "../components/zone-map"
 import { useViewerPlace } from "../lib/viewer-place"
 import WorldMap from "../components/WorldMap"
@@ -244,9 +245,7 @@ function Timeline() {
         {/* A titled row, as "People" and "Time" are on the Scheduler and "Team
             map" is below: the title on the left, how it is arranged on the right. */}
         <div className="flex items-center justify-between gap-3">
-          <h2 id="teammates-heading" className="text-[20px] font-semibold tracking-[-0.01em]">
-            Teammates
-          </h2>
+          <SectionTitle id="teammates-heading">Teammates</SectionTitle>
           <ViewSwitch
             value={view}
             onChange={setView}
@@ -327,8 +326,8 @@ function Timeline() {
       </section>
 
       <section className="space-y-3">
-        <div>
-          <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Team map</h2>
+        <div className="flex">
+          <SectionTitle>Team map</SectionTitle>
         </div>
         <WorldMap now={now} people={people} />
       </section>

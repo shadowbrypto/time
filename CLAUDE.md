@@ -24,7 +24,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `vite.config.mjs` — build and test config; `.js` files are compiled as JSX
 - `src/App.js` — routes inside `ThemeProvider` and `Layout`
 - `src/components/layout.js` — page shell: sidebar (desktop), top bar and tab bar (phone), global tooltip layer
-- `src/components/sidebar.js` — `Sidebar`, `TabBar`, `MobileBar`
+- `src/components/sidebar.js` — `Sidebar`, `TabBar`, `MobileBar`, `PhoneClock` (the "Your time" card that closes each page on a phone)
 - `src/components/city-code.js` — the viewer's city as a short code in dither, beside the sidebar clock
 - `src/components/side-art.js` — the still half globe behind the sidebar clock, the viewer's city marked on it
 - `src/components/theme-provider.js` — light / dark / system; `public/theme-init.js` applies it before first paint
@@ -32,13 +32,13 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
 - `src/components/day-meter.js` — the card's day ruler (a strip of dither that fills up through the working day, one vermilion column for now) and the status line under it
 - `src/components/contact-handle.js` — `ContactHandle`, `PlatformBadge` (Telegram, Slack, X)
+- `src/components/section-title.js` — `SectionTitle`: the heading of every page section (dither tick, small capitals, hairline)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
 - `src/components/presence.js` — the "N working" pill
 - `src/components/WorldMap.js` — the team map: pins, hover card, Everyone / Working / Off filter
 - `src/components/dither-map.js` — the map itself as an ordered dither on a canvas (land, day and night, pointer effects)
 - `src/components/zone-map.js` — head of a time-zone tile: the dithered world on that hour's sky colour, dots gathering on the zone's cities
 - `src/lib/dither.js` — the Bayer thresholds both use
-- `src/components/time-select.js` — the Scheduler's time menus (custom listbox)
 - `src/components/tooltip.js` — one styled tooltip for any element with `data-tip`
 - `src/components/icons.js` — filled navigation glyphs and the shared lucide icon settings
 - `src/components/motion.js` — enter/exit and swap helpers (`usePresence`, `useListPresence`, `Swap`) and the sliding thumb of segmented controls (`useThumb`)
@@ -54,7 +54,7 @@ The look is Apple World Clock. The rules are written at the top of `src/index.cs
 
 - System font; times in large, light, tabular numerals. No monospace.
 - A surface's lightness is the local time of day there (night, dawn or dusk, day).
-- Vermilion (`now`) only for the current time and what the user has picked. Green (`positive`) only for "in working hours". A moon marks someone who is off.
+- Vermilion (`now`) only for the current time and what the user has picked. Green (`positive`) only for "in working hours". Someone who is off gets the same dot in grey.
 - No per-role colours, no emoji as icons. Navigation uses the filled glyphs in `icons.js`; other icons come from `lucide-react` with `utilityIcon`.
 - Nested corners are concentric: outer radius = inner radius + the gap between them. Note `rounded-lg` is 12px here (`--radius`), so nested shapes use explicit values such as `rounded-[10px]` / `rounded-[7px]`.
 - Nothing pops: things that appear or resize get a transition (use the helpers in `motion.js`); `prefers-reduced-motion` is honoured globally. A theme change repaints in one frame (`theme-provider.js` turns transitions off for that one style change).

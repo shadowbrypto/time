@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react"
-import { Moon } from "lucide-react"
 import { threshold } from "../lib/dither"
 import { cn } from "../lib/utils"
 import { formatHourRange, isWorkingAt, mod, toMinutes } from "../lib/time"
@@ -119,10 +118,9 @@ function DitherStrip({ day, minutes }) {
   )
 }
 
-const small = { size: 14, strokeWidth: 1.5, absoluteStrokeWidth: true, "aria-hidden": true, className: "shrink-0" }
 
 // What is left of their day, or how long until it starts. A green dot while
-// they are in working hours and the moon when they are not, the same two marks
+// they are in working hours and the same dot in grey when they are not, the two marks
 // the rest of the app uses; the amount of time is in the card's main ink.
 function Status({ day, strong }) {
   const amount = <span className={cn("time-numerals font-medium", strong)}>{day.amount}</span>
@@ -131,7 +129,7 @@ function Status({ day, strong }) {
       {day.working ? (
         <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-positive" />
       ) : (
-        <Moon {...small} size={12} fill="currentColor" />
+        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
       )}
       <span className="truncate">{day.working ? <>{amount} left</> : <>Starts in {amount}</>}</span>
     </span>

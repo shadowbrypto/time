@@ -28,23 +28,24 @@ function PresenceGroup({ label, people, working }) {
     <div
       role="group"
       aria-label={`${people.length} ${label.toLowerCase()}: ${people.map((p) => p.name).join(", ")}`}
-      className="flex min-h-[40px] max-w-full items-center gap-2.5 rounded-full border border-tile-line bg-surface py-[5px] pl-3.5 pr-[5px]"
+      className="flex min-h-[40px] max-w-full items-center gap-2.5 rounded-full border border-tile-line bg-surface py-[5px] pl-3.5 pr-[5px] max-sm:w-full"
     >
       <span
         aria-hidden="true"
         className={cn("h-2 w-2 shrink-0 rounded-full", working ? "bg-positive" : "bg-muted-foreground/50")}
       />
+      {/* On a phone the pill spans the page, and the faces loosen to fill it. */}
       <span className="whitespace-nowrap text-[13px] font-medium">
         <span className="time-numerals">{people.length}</span> {label.toLowerCase()}
       </span>
-      <Facepile people={people} showAll size={phone ? 22 : 28} />
+      <Facepile people={people} showAll size={phone ? 24 : 28} spread={phone} />
     </div>
   )
 }
 
 export function PresenceSummary({ working, off }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
       <PresenceGroup label="Working" people={working} working />
       <PresenceGroup label="Off" people={off} />
     </div>

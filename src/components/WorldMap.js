@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { geoEquirectangular, geoPath } from "d3-geo"
 import { feature } from "topojson-client"
-import { Moon, RotateCw } from "lucide-react"
+import { RotateCw } from "lucide-react"
 import { Place, RoleTag } from "./meta-line"
 import { cn } from "../lib/utils"
 import { clockParts, formatClock, zoneOffset } from "../lib/time"
@@ -183,7 +183,7 @@ function PersonRow({ person }) {
       </span>
       <span className="time-numerals flex shrink-0 items-baseline text-[20px] font-light leading-none tracking-[-0.01em]">
         {!person.working && (
-          <Moon aria-hidden="true" size={11} fill="currentColor" className="mr-1 self-center text-muted-foreground" />
+          <span aria-hidden="true" className="mr-1.5 h-1.5 w-1.5 self-center rounded-full bg-muted-foreground/60" />
         )}
         {digits}
         {period && <span className="ml-0.5 text-[11px] font-medium">{period}</span>}

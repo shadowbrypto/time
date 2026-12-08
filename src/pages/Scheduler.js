@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom"
 import { Check, Copy, Moon } from "lucide-react"
 import { teammates } from "../data/teammates"
 import { smoothstep, threshold } from "../lib/dither"
+import { SectionTitle } from "../components/section-title"
 import { cn } from "../lib/utils"
 import {
   describeDayShift,
@@ -23,8 +24,7 @@ import {
 import { useViewerPlace } from "../lib/viewer-place"
 import { isRangeKey, joinRuns, sameRange, stepRange } from "../lib/ranges"
 import { Avatar, Facepile } from "../components/avatar"
-import { ARRIVAL, EXIT, FADE, MOVE, Swap, TRAVEL, useLastValue, useListPresence, usePresence } from "../components/motion"
-import { TimeSelect } from "../components/time-select"
+import { ARRIVAL, EaseHeight, EXIT, FADE, MOVE, Swap, TRAVEL, useLastValue, useListPresence, usePresence } from "../components/motion"
 
 const SLOTS = 48
 const SLOT_MINUTES = 30
@@ -32,7 +32,6 @@ const DAY_MINUTES = 1440
 const ROW = 56
 const slotIndexes = Array.from({ length: SLOTS }, (_, index) => index)
 const axisHours = [0, 3, 6, 9, 12, 15, 18, 21]
-const startOptions = slotIndexes.map((slot) => ({ value: slot, label: formatMinute(slot * SLOT_MINUTES) }))
 
 // The viewer has no profile, so their day is assumed to be 8 AM to 10 PM.
 const viewerHours = { workingHours: { start: "08:00", end: "22:00" } }
@@ -226,6 +225,24 @@ function RowShell({ phase, children }) {
       }}
     >
       {children}
+    </div>
+  )
+}
+
+// Something at the end of a title row that is only sometimes there. Closed, it
+// has no width and takes back the row's gap, so the hairline before it runs to
+// the row's end; opening, it pushes the hairline back as it fades in.
+function Stowed({ open, children }) {
+  return (
+    <div
+      className="grid shrink-0"
+      style={{
+        gridTemplateColumns: open ? "1fr" : "0fr",
+        marginLeft: open ? 0 : -16,
+        transition: `grid-template-columns ${MOVE}ms ${TRAVEL}, margin-left ${MOVE}ms ${TRAVEL}`,
+      }}
+    >
+      <div className="flex min-w-0 items-center overflow-x-clip whitespace-nowrap">{children}</div>
     </div>
   )
 }
@@ -467,21 +484,6 @@ function Scheduler() {
     select(next.range)
   }
 
-  const setStart = (value) => {
-    setCopyState("idle")
-    const start = Number(value)
-    anchorRef.current = start
-    setSelection((current) => ({
-      start,
-      end: current && current.end >= start ? current.end : clampSlot(start + 1),
-    }))
-  }
-
-  const setEnd = (value) => {
-    setCopyState("idle")
-    setSelection((current) => (current ? { start: current.start, end: Number(value) } : current))
-  }
-
   const clearTime = () => {
     setCopyState("idle")
     setSelection(null)
@@ -513,13 +515,6 @@ function Scheduler() {
     }
   }
 
-  // An end can't come before the start.
-  const endOptions = selection
-    ? slotIndexes
-        .filter((slot) => slot >= selection.start)
-        .map((slot) => ({ value: slot, label: formatMinute((slot + 1) * SLOT_MINUTES) }))
-    : []
-
   // The footer and its message leave showing what they showed.
   const showFooter = Boolean(selection) && invited.length > 0
   const [footerMounted, footerShown] = usePresence(showFooter, 220)
@@ -533,6 +528,9 @@ function Scheduler() {
       {/* On a wide screen the suggested times sit at the top right, level with
           the headline, so the page below starts sooner; on a narrower one they
           follow the headline. */}
+      {/* The headline and its sentence change length as people are picked; the
+          block eases to its new height so the page below never jumps. */}
+      <EaseHeight>
       <header aria-live="polite" className="lg:flex lg:items-start lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <h1 tabIndex={-1} className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[34px]">
@@ -559,37 +557,39 @@ function Scheduler() {
           )}
         </Swap>
       </header>
+      </EaseHeight>
 
       <section aria-labelledby="people-heading" className="space-y-3">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="people-heading" className="text-[20px] font-semibold tracking-[-0.01em]">
-            People
-          </h2>
+        <div className="flex items-center justify-between gap-4">
+          <SectionTitle id="people-heading">People</SectionTitle>
           {/* One button that becomes "Undo" after clearing, in the same place,
-              so the keyboard stays on it and nothing beside it moves. */}
-          <button
-            type="button"
-            onClick={peopleAction === "undo" ? undoClear : clearPeople}
-            inert={!peopleAction || undefined}
-            aria-hidden={!peopleAction || undefined}
-            className={cn(
-              "hit-target grid rounded-md text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
-              !peopleAction && "opacity-0"
-            )}
-          >
-            <span
-              className={cn("col-start-1 row-start-1 justify-self-end transition-opacity", peopleAction === "undo" && "opacity-0")}
-              aria-hidden={peopleAction === "undo" || undefined}
+              so the keyboard stays on it. With nothing to clear it gives up its
+              room and the title's hairline runs to the row's end. */}
+          <Stowed open={Boolean(peopleAction)}>
+            <button
+              type="button"
+              onClick={peopleAction === "undo" ? undoClear : clearPeople}
+              inert={!peopleAction || undefined}
+              aria-hidden={!peopleAction || undefined}
+              className={cn(
+                "hit-target grid rounded-md text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
+                !peopleAction && "opacity-0"
+              )}
             >
-              Clear people
-            </span>
-            <span
-              className={cn("col-start-1 row-start-1 justify-self-end transition-opacity", peopleAction !== "undo" && "opacity-0")}
-              aria-hidden={peopleAction !== "undo" || undefined}
-            >
-              Undo<span className="sr-only"> clearing {cleared ? cleared.length : 0} people</span>
-            </span>
-          </button>
+              <span
+                className={cn("col-start-1 row-start-1 justify-self-end transition-opacity", peopleAction === "undo" && "opacity-0")}
+                aria-hidden={peopleAction === "undo" || undefined}
+              >
+                Clear people
+              </span>
+              <span
+                className={cn("col-start-1 row-start-1 justify-self-end transition-opacity", peopleAction !== "undo" && "opacity-0")}
+                aria-hidden={peopleAction !== "undo" || undefined}
+              >
+                Undo<span className="sr-only"> clearing {cleared ? cleared.length : 0} people</span>
+              </span>
+            </button>
+          </Stowed>
           <span role="status" className="sr-only">
             {cleared ? `Cleared ${cleared.length} ${cleared.length === 1 ? "person" : "people"}.` : ""}
           </span>
@@ -640,90 +640,24 @@ function Scheduler() {
       </section>
 
       <section aria-labelledby="time-heading" className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div>
-            <h2 id="time-heading" className="text-[20px] font-semibold tracking-[-0.01em]">
-              Time
-            </h2>
-            {/* Swatches are the thing they explain, set in dither: the surfaces as
-                the grid draws them, the lines as rows of 2px dots in their colour. */}
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground sm:gap-x-4">
-              <span className="flex items-center gap-1.5">
-                {/* The grid's own four surfaces in order: night, the two dithered
-                    twilights, day. Its edge is drawn inside, like the grid's rows,
-                    and stronger in the dark, where night and day are close to the page. */}
-                <span
-                  aria-hidden="true"
-                  className="relative flex h-2 w-8 overflow-hidden rounded-[3px] after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)] dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.32)]"
-                >
-                  {legendHours.map((hour) => (
-                    <span key={hour} className="h-full flex-1" style={cellSurface(surfaceFor(hour * 60))} />
-                  ))}
-                </span>
-                <span>
-                  Night to day<span className="hidden sm:inline">, their time</span>
-                </span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-0.5 w-[22px] text-positive" style={dottedLine} />
-                <span>
-                  Working<span className="hidden sm:inline"> hours</span>
-                </span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-[14px] w-0.5 text-now" style={dottedColumn} />
-                Now
-              </span>
-              {/* Last, so it comes and goes without moving the others. */}
-              <span
-                aria-hidden={windows.length === 0 || undefined}
-                className={cn("flex items-center gap-1.5 transition-opacity", windows.length === 0 && "opacity-0")}
-              >
-                <span aria-hidden="true" className="h-0.5 w-[22px] text-now" style={dottedLine} />
-                <span>
-                  Best<span className="hidden sm:inline"> overlap</span>
-                </span>
-              </span>
-            </p>
-          </div>
-          <div className="flex w-full items-center gap-2 text-[15px] sm:w-auto">
-            <span aria-hidden="true" className="hidden text-muted-foreground sm:inline">
-              From
-            </span>
-            <TimeSelect
-              label="Meeting start"
-              placeholder="Start"
-              value={selection ? selection.start : null}
-              options={startOptions}
-              startAt={Math.floor(nowMinute / SLOT_MINUTES)}
-              onChange={setStart}
-            />
-            <span aria-hidden="true" className="text-muted-foreground">
-              to
-            </span>
-            <TimeSelect
-              label="Meeting end"
-              placeholder="End"
-              align="right"
-              disabled={!selection}
-              value={selection ? selection.end : null}
-              options={endOptions}
-              onChange={setEnd}
-            />
-            {/* Always in place, so the menus beside it never shift when it appears. */}
+        {/* The title, its hairline running to "Clear" at the row's end. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <SectionTitle id="time-heading">Time</SectionTitle>
+          {/* Gives up its room when there is no time to clear. */}
+          <Stowed open={Boolean(selection)}>
             <button
               type="button"
               onClick={clearTime}
               inert={!selection || undefined}
               aria-hidden={!selection || undefined}
               className={cn(
-                "hit-target ml-auto shrink-0 rounded-md px-1 text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground sm:ml-1",
+                "hit-target shrink-0 rounded-md px-1 text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
                 !selection && "opacity-0"
               )}
             >
               Clear<span className="hidden sm:inline"> time</span>
             </button>
-          </div>
+          </Stowed>
         </div>
 
         <div ref={scrollerRef} className="-mx-4 overflow-x-auto overscroll-x-contain sm:mx-0">
@@ -890,6 +824,46 @@ function Scheduler() {
             </div>
           </div>
         </div>
+          {/* The key to the grid, under it like a chart's. Swatches are the thing they explain, set in dither: the surfaces as
+              the grid draws them, the lines as rows of 2px dots in their colour. */}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground sm:gap-x-4">
+            <span className="flex items-center gap-1.5">
+              {/* The grid's own four surfaces in order: night, the two dithered
+                  twilights, day. Its edge is drawn inside, like the grid's rows,
+                  and stronger in the dark, where night and day are close to the page. */}
+              <span
+                aria-hidden="true"
+                className="relative flex h-2 w-8 overflow-hidden rounded-[3px] after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)] dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.32)]"
+              >
+                {legendHours.map((hour) => (
+                  <span key={hour} className="h-full flex-1" style={cellSurface(surfaceFor(hour * 60))} />
+                ))}
+              </span>
+              <span>
+                Night to day<span className="hidden sm:inline">, their time</span>
+              </span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-0.5 w-[22px] text-positive" style={dottedLine} />
+              <span>
+                Working<span className="hidden sm:inline"> hours</span>
+              </span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-[14px] w-0.5 text-now" style={dottedColumn} />
+              Now
+            </span>
+            {/* Last, so it comes and goes without moving the others. */}
+            <span
+              aria-hidden={windows.length === 0 || undefined}
+              className={cn("flex items-center gap-1.5 transition-opacity", windows.length === 0 && "opacity-0")}
+            >
+              <span aria-hidden="true" className="h-0.5 w-[22px] text-now" style={dottedLine} />
+              <span>
+                Best<span className="hidden sm:inline"> overlap</span>
+              </span>
+            </span>
+          </p>
       </section>
 
       {footerMounted && (
