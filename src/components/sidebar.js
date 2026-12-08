@@ -375,3 +375,33 @@ export function MobileBar() {
     </div>
   )
 }
+
+// Phone: your own clock, the sidebar's foot brought over as the page's last
+// section. Its title says whose time it is, as "Teammates" and "Team map"
+// name theirs. In the card: the city code, place, time and date on the left;
+// the top of the globe, your place marked on it, rising from the lower right.
+export function PhoneClock({ className }) {
+  const now = useNow()
+  const { digits, period } = clockParts(now)
+  const { city, place, coordinates } = useViewerPlace()
+  const minutes = now.getHours() * 60 + now.getMinutes()
+  return (
+    <section aria-labelledby="your-time-heading" className={cn("space-y-3 md:hidden", className)}>
+      <h2 id="your-time-heading" className="text-[20px] font-semibold tracking-[-0.01em]">
+        Your time
+      </h2>
+      <div className="relative flex h-[104px] items-center gap-3 overflow-hidden rounded-2xl border border-tile-line bg-surface px-4">
+        <SideArt coordinates={coordinates} className="pointer-events-none absolute -right-12 bottom-0" />
+        {city && <CityCode code={shortPlace(city)} minutes={minutes} size={72} className="relative" />}
+        <div className="relative flex h-[72px] min-w-0 flex-col justify-between py-1">
+          <p className="truncate text-[12px] leading-none text-muted-foreground">{place}</p>
+          <p className="flex items-baseline gap-1 leading-none">
+            <span className="time-numerals text-[30px] font-light tracking-[-0.02em]">{digits}</span>
+            {period && <span className="text-[12px] font-medium">{period}</span>}
+          </p>
+          <p className="truncate text-[12px] leading-none text-muted-foreground">{dateFormat.format(now)}</p>
+        </div>
+      </div>
+    </section>
+  )
+}

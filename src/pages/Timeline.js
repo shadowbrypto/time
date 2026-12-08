@@ -51,16 +51,20 @@ const views = [
   { id: "time", label: "By time zone", short: "Time zones", icon: Globe },
 ]
 
-const pillOption = "flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"
+const pillOption = "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium"
 
 function PillLabel({ view, count }) {
   const Mark = view.icon
   return (
     <>
-      <Mark {...utilityIcon} size={14} aria-hidden="true" />
+      {/* On the narrowest phones the names alone fit beside the title. */}
+      <span className="flex max-[359px]:hidden">
+        <Mark {...utilityIcon} size={14} aria-hidden="true" />
+      </span>
       {view.short}
-      {/* A size down: digits stand as tall as capitals, so at the label's size the count looked the larger of the two. */}
-      <span className="time-numerals text-[12px] font-normal opacity-60">{count}</span>
+      {/* A size down: digits stand as tall as capitals, so at the label's size the count looked the larger of the two.
+          Left out on a phone, so the switch fits beside the section title. */}
+      <span className="time-numerals text-[12px] font-normal opacity-60 max-sm:hidden">{count}</span>
     </>
   )
 }
@@ -76,7 +80,7 @@ function ViewSwitch({ value, onChange, counts }) {
       ref={groupRef}
       role="group"
       aria-label="Arrange teammates"
-      className="relative inline-flex rounded-full border border-tile-line bg-surface p-[3px]"
+      className="relative inline-flex shrink-0 rounded-full border border-tile-line bg-surface p-[3px]"
     >
       {views.map((view) => (
         <button
@@ -239,9 +243,8 @@ function Timeline() {
       <section aria-labelledby="teammates-heading" className="space-y-4">
         {/* A titled row, as "People" and "Time" are on the Scheduler and "Team
             map" is below: the title on the left, how it is arranged on the right. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          {/* On a phone the two do not fit on one line, so the title is only read out there. */}
-          <h2 id="teammates-heading" className="text-[20px] font-semibold tracking-[-0.01em] max-sm:sr-only">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="teammates-heading" className="text-[20px] font-semibold tracking-[-0.01em]">
             Teammates
           </h2>
           <ViewSwitch

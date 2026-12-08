@@ -210,7 +210,8 @@ function FilterLabel({ item, count }) {
   )
 }
 
-const filterOption = "flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium"
+// On a phone the pill spans the map's width and its options share it evenly.
+const filterOption = "flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium max-sm:flex-1 max-sm:justify-center"
 
 function WorldMap({ now, people }) {
   // The filter lives in the URL with the rest of the page's state.
@@ -481,7 +482,7 @@ function WorldMap({ now, people }) {
             ref={filterRef}
             role="group"
             aria-label="Show on the map"
-            className="relative z-20 mt-2 inline-flex rounded-full border border-border/60 bg-surface p-[3px] sm:absolute sm:bottom-2.5 sm:left-2.5 sm:mt-0 sm:shadow-[0_2px_10px_rgb(0_0_0/0.12)]"
+            className="relative z-20 mt-2 flex rounded-full border border-border/60 bg-surface p-[3px] sm:absolute sm:inline-flex sm:bottom-2.5 sm:left-2.5 sm:mt-0 sm:shadow-[0_2px_10px_rgb(0_0_0/0.12)]"
           >
             {filters.map((item) => (
               <button

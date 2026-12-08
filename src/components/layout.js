@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useLocation } from "react-router-dom"
-import { MobileBar, Sidebar, TabBar } from "./sidebar"
+import { MobileBar, PhoneClock, Sidebar, TabBar } from "./sidebar"
 import { TooltipLayer } from "./tooltip"
 
 // After moving to another page, start the reader (and the keyboard) at its
@@ -37,6 +37,8 @@ export function Layout({ children }) {
         <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-3 sm:px-6 md:pb-12 md:pt-10 lg:px-10">
           <MobileBar />
           {children}
+          {/* Phone: your own clock closes every page, as the sidebar's foot does on a wide screen. */}
+          <PhoneClock className="mt-8" />
         </div>
       </main>
       <TabBar />

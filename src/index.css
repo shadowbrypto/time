@@ -20,7 +20,7 @@
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
-    --primary: 14 100% 55%;
+    --primary: 14 74% 53%;
     --primary-foreground: 0 0% 0%;
     --secondary: 240 11% 91%;
     --secondary-foreground: 0 0% 0%;
@@ -35,7 +35,7 @@
     --ring: 0 0% 0%;
     --radius: 0.75rem;
 
-    --now: 14 100% 55%;
+    --now: 14 74% 53%;
     --now-text: 14 92% 40%;
     --positive: 135 59% 45%;
     --positive-text: 138 59% 28%;
@@ -61,7 +61,7 @@
     --card-foreground: 0 0% 100%;
     --popover: 240 2% 18%;
     --popover-foreground: 0 0% 100%;
-    --primary: 14 100% 58%;
+    --primary: 14 68% 56%;
     --primary-foreground: 0 0% 0%;
     --secondary: 240 2% 18%;
     --secondary-foreground: 0 0% 100%;
@@ -75,8 +75,8 @@
     --input: 240 2% 23%;
     --ring: 0 0% 100%;
 
-    --now: 14 100% 58%;
-    --now-text: 14 100% 66%;
+    --now: 14 68% 56%;
+    --now-text: 14 80% 66%;
     --positive: 135 64% 50%;
     --positive-text: 135 64% 56%;
 
