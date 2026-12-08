@@ -26,7 +26,8 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/layout.js` — page shell: sidebar (desktop), top bar and tab bar (phone), global tooltip layer
 - `src/components/sidebar.js` — `Sidebar`, `TabBar`, `MobileBar`, `PhoneClock` (the "Your time" card that closes each page on a phone)
 - `src/components/city-code.js` — the viewer's city as a short code in dither, beside the sidebar clock
-- `src/components/side-art.js` — the still half globe behind the sidebar clock, the viewer's city marked on it
+- `src/components/side-art.js` — the half globe behind the sidebar clock: it turns slowly, the viewer's city marked on it
+- `src/components/globe-view.js` — the turning globe itself (size, theme colours, clock, dragging); `src/lib/globe.js` holds its frame maths and shader, `globe-webgl.js` draws it, `globe-canvas.js` is the fallback without WebGL
 - `src/components/theme-provider.js` — light / dark / system; `public/theme-init.js` applies it before first paint
 - `src/components/teammate-tile.js` — one teammate card
 - `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
@@ -47,6 +48,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/lib/sky.js` — the colour of the sky through a day, as the ground of the dithered tiles
 - `src/lib/ranges.js` — the Scheduler grid's slot ranges: joining runs, keyboard steps
 - `src/data/teammates.js` — the roster
+- `src/pages/Lab.js`, `src/lab/` — a trial page at `/lab` (not linked, loaded only when opened): the globe drawn by other renderers for comparison. `three`, `ogl` and `cobe` are dependencies only for it.
 
 ## Design rules
 

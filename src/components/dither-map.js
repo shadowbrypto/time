@@ -25,25 +25,37 @@ const RADIANS = Math.PI / 180
 const REVEAL_MS = 700
 const RING_MS = 900
 const EASE = 0.2
+// A density no land or sea reaches, marking a cell of the sun line.
+const SUN_LINE = 9
 
-// Which cells are land, and which belong to a country with teammates.
-function landMasks(countries, cols, rows, unitsWide, unitsHigh) {
+// How much of each cell is land, and how much of it belongs to a country with
+// teammates, each from 0 to 1. Drawn at twice the size, softened and averaged
+// down, so a coast is a gradient a few cells wide.
+function landCover(countries, cols, rows, unitsWide, unitsHigh) {
+  const large = document.createElement("canvas")
+  large.width = cols * 2
+  large.height = rows * 2
+  const pen = large.getContext("2d")
+  if ("filter" in pen) pen.filter = "blur(1.6px)"
+  pen.scale(large.width / unitsWide, large.height / unitsHigh)
+  countries.forEach((country) => {
+    pen.fillStyle = country.team ? "rgb(255 255 0)" : "rgb(255 0 0)"
+    pen.fill(new Path2D(country.d))
+  })
   const canvas = document.createElement("canvas")
   canvas.width = cols
   canvas.height = rows
   const context = canvas.getContext("2d", { willReadFrequently: true })
-  context.scale(cols / unitsWide, rows / unitsHigh)
-  countries.forEach((country) => {
-    context.fillStyle = country.team ? "rgb(255 255 0)" : "rgb(255 0 0)"
-    context.fill(new Path2D(country.d))
-  })
+  context.imageSmoothingQuality = "high"
+  context.drawImage(large, 0, 0, cols, rows)
   const { data } = context.getImageData(0, 0, cols, rows)
-  const kind = new Uint8Array(cols * rows)
+  const cover = new Float32Array(cols * rows)
+  const team = new Float32Array(cols * rows)
   for (let cell = 0; cell < cols * rows; cell += 1) {
-    const land = data[cell * 4] > 127 && data[cell * 4 + 3] > 127
-    kind[cell] = land ? (data[cell * 4 + 1] > 127 ? 2 : 1) : 0
+    cover[cell] = data[cell * 4 + 3] / 255
+    team[cell] = data[cell * 4 + 1] / 255
   }
-  return kind
+  return { cover, team }
 }
 
 // The theme's foreground as red, green and blue, and whether the theme is dark.
@@ -63,48 +75,81 @@ function readInk() {
 // faint tint it carries where no dot falls.
 function buildScene({ countries, cols, rows, unitsWide, unitsHigh, sun, latTop, latBottom }) {
   const ink = readInk()
-  const kind = landMasks(countries, cols, rows, unitsWide, unitsHigh)
+  const { cover, team } = landCover(countries, cols, rows, unitsWide, unitsHigh)
   const density = new Float32Array(cols * rows)
   const tint = new Float32Array(cols * rows)
+  // How strongly a cell's ink shows, falling to nothing at the card's edge.
+  const fade = new Float32Array(cols * rows)
   const sunLat = sun[1] * RADIANS
+  // The sun's height over every cell, in degrees.
+  const heights = new Float32Array(cols * rows)
+  for (let y = 0; y < rows; y += 1) {
+    const lat = (latTop - ((y + 0.5) / rows) * (latTop - latBottom)) * RADIANS
+    for (let x = 0; x < cols; x += 1) {
+      const lon = (((x + 0.5) / cols) * 360 - 180 - sun[0]) * RADIANS
+      heights[y * cols + x] = Math.asin(Math.sin(lat) * Math.sin(sunLat) + Math.cos(lat) * Math.cos(sunLat) * Math.cos(lon)) / RADIANS
+    }
+  }
+  // The line between day and night, one cell wide and evenly dotted. Where it
+  // runs steeply it is found row by row, where it runs flat column by column,
+  // and every other row (or column) carries a dot, so the spacing is even
+  // whichever way the line leans.
+  const line = new Uint8Array(cols * rows)
+  for (let y = 0; y < rows - 1; y += 1) {
+    for (let x = 0; x < cols - 1; x += 1) {
+      const cell = y * cols + x
+      const across = heights[cell + 1] - heights[cell]
+      const down = heights[cell + cols] - heights[cell]
+      const steep = Math.abs(across) >= Math.abs(down)
+      const crossesAcross = heights[cell] >= 0 !== heights[cell + 1] >= 0
+      const crossesDown = heights[cell] >= 0 !== heights[cell + cols] >= 0
+      if (steep ? crossesAcross && (y & 1) === 0 : crossesDown && (x & 1) === 0) line[cell] = 1
+    }
+  }
   for (let y = 0; y < rows; y += 1) {
     const lat = (latTop - ((y + 0.5) / rows) * (latTop - latBottom)) * RADIANS
     // The map dissolves toward its edges instead of being cut by the frame.
-    const edgeY = smoothstep(0, 7, Math.min(y, rows - 1 - y) + 0.5)
+    // A short soft fade (about 14px top and bottom, 22px at the sides): the map
+    // runs close to the card's border and melts into it over the last few cells.
+    const edgeY = smoothstep(0, 9, Math.min(y, rows - 1 - y) + 0.5)
     for (let x = 0; x < cols; x += 1) {
-      const lon = (((x + 0.5) / cols) * 360 - 180 - sun[0]) * RADIANS
-      const height = Math.asin(Math.sin(lat) * Math.sin(sunLat) + Math.cos(lat) * Math.cos(sunLat) * Math.cos(lon)) / RADIANS
+      const height = heights[y * cols + x]
       const night = 1 - smoothstep(-14, 8, height)
       // How much the ink has to say here: shade on a light theme, light on a dark one.
       const shade = ink.dark ? 1 - night : night
-      const edge = edgeY * smoothstep(0, 12, Math.min(x, cols - 1 - x) + 0.5)
+      const edge = edgeY * smoothstep(0, 15, Math.min(x, cols - 1 - x) + 0.5)
       const cell = y * cols + x
-      if (kind[cell] === 2) {
-        density[cell] = 0.62 + 0.2 * shade
-        tint[cell] = 0.1 + 0.05 * shade
-      } else if (kind[cell] === 1) {
-        density[cell] = 0.24 + 0.2 * shade
-        tint[cell] = 0.07 + 0.05 * shade
-      } else {
-        tint[cell] = 0.07 * shade
-      }
-      // The line between day and night: a thin band of dots where the sun
-      // sits on the horizon, across land and sea alike.
-      const horizon = Math.max(0, 1 - Math.abs(height) / 1.4)
-      density[cell] = Math.max(density[cell], 0.4 * horizon) + (kind[cell] ? 0.18 * horizon : 0)
-      density[cell] *= edge
+      const land = cover[cell]
+      const ours = team[cell]
+      // Land carries the light: a country with teammates most of all.
+      const ground = land * (0.24 + 0.3 * shade) * (1 - ours) + land * ours * (0.62 + 0.3 * shade)
+      // A shoreline gathers a few more dots, so coasts read as drawn lines.
+      const shore = 0.2 * 4 * land * (1 - land)
+      // The sea is clear but for a breath of dots on the side the ink speaks for.
+      const sea = 0.085 * shade * (1 - land)
+      // The land thins out toward the edge as dither; the sparse dots of the sea
+      // keep their places and only grow fainter, or they would stop at a line.
+      density[cell] = Math.max((ground + shore) * edge, sea)
+      tint[cell] = land * (0.05 + 0.04 * shade)
       tint[cell] *= edge
+      fade[cell] = edge
+      // A dot of the sun line: inked over sea and thin land, and left as a gap
+      // in dense land, where one more dot would not show.
+      if (line[cell]) {
+        density[cell] = density[cell] > 0.5 ? 0 : SUN_LINE
+        tint[cell] = 0
+      }
     }
   }
-  return { ink, cols, rows, density, tint }
+  return { ink, cols, rows, density, tint, fade }
 }
 
 // One frame. `pool` is the patch of denser dots ({ x, y, radius, strength } in
 // cells), `ring` the wave leaving an opened pin ({ x, y, progress }).
 function paint(context, scene, { reveal, pool, ring }) {
-  const { ink, cols, rows, density, tint } = scene
+  const { ink, cols, rows, density, tint, fade } = scene
   const image = context.createImageData(cols, rows)
-  const ringRadius = ring ? 6 + ring.progress * 34 : 0
+  const ringRadius = ring ? 12 + ring.progress * 68 : 0
   for (let y = 0; y < rows; y += 1) {
     for (let x = 0; x < cols; x += 1) {
       // Not yet reached by the opening sweep, which has a soft leading edge.
@@ -118,12 +163,14 @@ function paint(context, scene, { reveal, pool, ring }) {
       }
       if (ring) {
         const off = Math.abs(Math.hypot(x - ring.x, y - ring.y) - ringRadius)
-        if (off < 1.5) amount += 0.13 * (1 - ring.progress) * (1 - off / 1.5)
+        if (off < 2.5) amount += 0.13 * (1 - ring.progress) * (1 - off / 2.5)
       }
       amount *= arrived
       const at = cell * 4
-      const lit = amount > threshold(x, y)
-      const alpha = lit ? 0.14 + 0.5 * Math.min(1, amount) : tint[cell] * arrived
+      // A cell of the sun line is always inked, at one even strength.
+      const ruled = density[cell] === SUN_LINE
+      const lit = ruled || amount > threshold(x, y)
+      const alpha = ruled ? 0.5 * fade[cell] * arrived : lit ? (0.24 + 0.62 * Math.min(1, amount)) * fade[cell] : tint[cell] * arrived
       if (alpha <= 0) continue
       image.data[at] = ink.r
       image.data[at + 1] = ink.g
@@ -146,8 +193,8 @@ export function DitherMap({ countries, sun, width, unitsWide, unitsHigh, latTop,
   const live = useRef({ wake: () => {}, ring: null })
   focusRef.current = focus
 
-  // A cell is 3px on a wide map and 2px on a phone, so continents keep their shape.
-  const cell = width >= 640 ? 3 : 2
+  // Fine cells, as on the globe: 1.5px on a wide map, 1px on a phone.
+  const cell = width >= 640 ? 1.5 : 1
   const cols = Math.max(1, Math.floor(width / cell))
   const rows = Math.max(1, Math.round((cols * unitsHigh) / unitsWide))
 
@@ -160,7 +207,7 @@ export function DitherMap({ countries, sun, width, unitsWide, unitsHigh, latTop,
     const build = () => buildScene({ countries, cols, rows, unitsWide, unitsHigh, sun, latTop, latBottom })
     let scene = build()
     const still = prefersStill()
-    const pool = { x: cols / 2, y: rows / 2, radius: 9, strength: 0 }
+    const pool = { x: cols / 2, y: rows / 2, radius: 18, strength: 0 }
     // The first time, the map sweeps in from the west; after that it repaints
     // in place (a new minute, a resize, a theme change).
     let revealStart = revealed.current || still ? null : performance.now()
@@ -175,7 +222,7 @@ export function DitherMap({ countries, sun, width, unitsWide, unitsHigh, latTop,
       // Where the pool wants to be: on the open pin's city, else under the pointer.
       const pin = focusRef.current
       const at = pointer && pointer.current
-      const target = still ? null : pin ? { x: pin.x, y: pin.y, radius: 15 } : at && at.inside ? { x: at.x, y: at.y, radius: 8 } : null
+      const target = still ? null : pin ? { x: pin.x, y: pin.y, radius: 30 } : at && at.inside ? { x: at.x, y: at.y, radius: 16 } : null
       if (target) {
         const fresh = pool.strength < 0.02
         pool.x = fresh ? target.x * cols : pool.x + (target.x * cols - pool.x) * EASE

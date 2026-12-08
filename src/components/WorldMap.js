@@ -29,10 +29,11 @@ const GEOGRAPHY_URL = `${import.meta.env.BASE_URL}assets/geo/countries-110m.json
 
 // 78°N to 57°S: the inhabited world, no Antarctica. One unit is 3 degrees.
 export const STEP = 3
-const COLS = 360 / STEP
+export const COLS = 360 / STEP
 export const LAT_TOP = 78
-const LAT_BOTTOM = -57
-const ROWS = (LAT_TOP - LAT_BOTTOM) / STEP
+// Far enough south to clear the tip of South America with room to spare.
+export const LAT_BOTTOM = -63
+export const ROWS = (LAT_TOP - LAT_BOTTOM) / STEP
 const ASPECT = ROWS / COLS
 
 

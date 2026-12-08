@@ -241,6 +241,13 @@ function Timeline() {
         <PresenceSummary working={working} off={[]} />
       </header>
 
+      <section className="space-y-3">
+        <div className="flex">
+          <SectionTitle>Team map</SectionTitle>
+        </div>
+        <WorldMap now={now} people={people} />
+      </section>
+
       <section aria-labelledby="teammates-heading" className="space-y-4">
         {/* A titled row, as "People" and "Time" are on the Scheduler and "Team
             map" is below: the title on the left, how it is arranged on the right. */}
@@ -323,13 +330,6 @@ function Timeline() {
             </ul>
           )}
         </Swap>
-      </section>
-
-      <section className="space-y-3">
-        <div className="flex">
-          <SectionTitle>Team map</SectionTitle>
-        </div>
-        <WorldMap now={now} people={people} />
       </section>
     </div>
   )
