@@ -32,29 +32,19 @@ export function create({ canvas, cells, radius, land }) {
           const nx = (x + 0.5 - centre) / radius
           const ny = (centre - y - 0.5) / radius
           const flat = nx * nx + ny * ny
-          let density
-          let alpha
-          if (flat > 1) {
-            if (!frame.halo || flat > 1.26) continue
-            const r = Math.sqrt(flat)
-            const lit = 0.25 + 0.75 * Math.max(0, (nx * sun[0] + ny * sun[1]) / r)
-            density = 0.34 * lit * (1 - smoothstep(1, 1.12, r))
-            alpha = 0.55
-          } else {
-            const nz = Math.sqrt(1 - flat)
-            const up = ny * cosTilt + nz * sinTilt
-            const out = nz * cosTilt - ny * sinTilt
-            const cover = coverAt(facing + Math.atan2(nx, out), Math.asin(Math.max(-1, Math.min(1, up))))
-            const toward = sun[0] * nx + sun[1] * ny + sun[2] * nz
-            const light = frame.real ? smoothstep(-0.12, 0.5, toward) : Math.max(0, toward)
-            const rim = smoothstep(0.8, 1, flat)
-            density = Math.max(
-              cover * (0.3 + 0.55 * light),
-              (frame.real ? 0.05 : 0.16) * (1 - light) * (1 - cover) * smoothstep(0.2, 0.9, flat),
-              0.4 * rim * rim
-            )
-            alpha = (0.5 + 0.4 * light) * (frame.halo ? 1 : 1 - smoothstep(0.965, 1, flat))
-          }
+          if (flat > 1) continue
+          const nz = Math.sqrt(1 - flat)
+          const up = ny * cosTilt + nz * sinTilt
+          const out = nz * cosTilt - ny * sinTilt
+          const cover = coverAt(facing + Math.atan2(nx, out), Math.asin(Math.max(-1, Math.min(1, up))))
+          const light = Math.max(0, sun[0] * nx + sun[1] * ny + sun[2] * nz)
+          const rim = smoothstep(0.8, 1, flat)
+          const density = Math.max(
+            cover * (0.3 + 0.55 * light),
+            0.16 * (1 - light) * (1 - cover) * smoothstep(0.2, 0.9, flat),
+            0.4 * rim * rim
+          )
+          const alpha = (0.5 + 0.4 * light) * (1 - smoothstep(0.965, 1, flat))
           if (density <= threshold(x, y)) continue
           const at = (y * cells + x) * 4
           image.data[at] = frame.ink[0]

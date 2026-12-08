@@ -21,7 +21,7 @@ const duration = (minutes) => {
 }
 
 // The facts the bar draws from, and the sentence that goes with it.
-export function readDay(teammate, minutes) {
+function readDay(teammate, minutes) {
   const start = toMinutes(teammate.workingHours.start)
   const end = toMinutes(teammate.workingHours.end)
   const working = isWorkingAt(teammate, minutes)

@@ -18,7 +18,7 @@ export const FADE = 160
 export const MOVE = 260
 export const EXIT = 120
 
-export const reducedMotion = () =>
+const reducedMotion = () =>
   typeof window !== "undefined" &&
   typeof window.matchMedia === "function" &&
   Boolean(window.matchMedia("(prefers-reduced-motion: reduce)").matches)

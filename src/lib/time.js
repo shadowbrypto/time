@@ -125,7 +125,7 @@ export function formatHourRange(start, end) {
 }
 
 // Wording for a range that covers the whole day, wherever it starts.
-export const ALL_DAY = "All day"
+const ALL_DAY = "All day"
 export const isWholeDay = (start, end) => end - start >= DAY_MINUTES
 
 // What the locale puts between two times it can't merge: " – " in English,
@@ -190,6 +190,9 @@ export function signedOffset(offsetMinutes) {
   if (offsetMinutes === 0) return ""
   return `${offsetMinutes > 0 ? "+" : "−"}${numberFormat.format(Math.abs(offsetMinutes) / 60)}h`
 }
+
+// The same as a signed count, to sit beside a signed offset: "+1d", "−1d".
+export const signedDayShift = (dayShift) => (dayShift === 0 ? "" : `${dayShift > 0 ? "+" : "−"}${Math.abs(dayShift)}d`)
 
 export const describeDayShift = (dayShift) =>
   dayShift > 0 ? "tomorrow" : dayShift < 0 ? "yesterday" : ""

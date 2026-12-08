@@ -7,7 +7,8 @@ Guidance for Claude Code when working in this repository.
 - `npm start` — Vite dev server at http://localhost:3000
 - `npm test -- --run` — run tests once (`npm test` watches in a terminal, runs once in CI)
 - `npm run build` — production build in `build/` (`npm run preview` serves it)
-- `npm install` — after changing dependencies (`.npmrc` sets `legacy-peer-deps`)
+- `npm run check` — what the pre-commit hook runs (`.githooks/pre-commit`): `knip` fails on any unused file, export or dependency (`knip.json` names the entry points), then the tests run once
+- `npm install` — after changing dependencies (`.npmrc` sets `legacy-peer-deps`); it also points git at `.githooks`
 
 ## What this is
 
@@ -27,7 +28,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/sidebar.js` — `Sidebar`, `TabBar`, `MobileBar`, `PhoneClock` (the "Your time" card that closes each page on a phone)
 - `src/components/city-code.js` — the viewer's city as a short code in dither, beside the sidebar clock
 - `src/components/side-art.js` — the half globe behind the sidebar clock: it turns slowly, the viewer's city marked on it
-- `src/components/globe-view.js` — the turning globe itself (size, theme colours, clock, dragging); `src/lib/globe.js` holds its frame maths and shader, `globe-webgl.js` draws it, `globe-canvas.js` is the fallback without WebGL
+- `src/lib/globe.js` — the globe's frame maths and shader; `globe-webgl.js` draws it, `globe-canvas.js` is the fallback without WebGL
 - `src/components/theme-provider.js` — light / dark / system; `public/theme-init.js` applies it before first paint
 - `src/components/teammate-tile.js` — one teammate card
 - `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
@@ -36,6 +37,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/section-title.js` — `SectionTitle`: the heading of every page section (dither tick, small capitals, hairline)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
 - `src/components/presence.js` — the "N working" pill
+- `src/components/others-list.js` — the headline's "N others": a dotted underline that opens a card of the people it stands for
 - `src/components/WorldMap.js` — the team map: pins, hover card, Everyone / Working / Off filter
 - `src/components/dither-map.js` — the map itself as an ordered dither on a canvas (land, day and night, pointer effects)
 - `src/components/zone-map.js` — head of a time-zone tile: the dithered world on that hour's sky colour, dots gathering on the zone's cities
@@ -48,7 +50,6 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/lib/sky.js` — the colour of the sky through a day, as the ground of the dithered tiles
 - `src/lib/ranges.js` — the Scheduler grid's slot ranges: joining runs, keyboard steps
 - `src/data/teammates.js` — the roster
-- `src/pages/Lab.js`, `src/lab/` — a trial page at `/lab` (not linked, loaded only when opened): the globe drawn by other renderers for comparison. `three`, `ogl` and `cobe` are dependencies only for it.
 
 ## Design rules
 

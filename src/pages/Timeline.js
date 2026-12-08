@@ -20,6 +20,7 @@ import { utilityIcon } from "../components/icons"
 import { ContactHandle, PlatformBadge } from "../components/contact-handle"
 import { MOVE, Swap, TRAVEL, useThumb } from "../components/motion"
 import { Place, RoleTag } from "../components/meta-line"
+import { OthersList } from "../components/others-list"
 import { PresenceSummary } from "../components/presence"
 import { TeammateTile } from "../components/teammate-tile"
 import { SectionTitle } from "../components/section-title"
@@ -148,6 +149,8 @@ function verdictFor(people, now) {
   }
   const next = soonest(off, "start")
   return {
+    // The people folded into "N others" (see `listNames`), for the headline to show.
+    others: working.length > 3 ? working.slice(2).map((person) => person.teammate) : [],
     headline: `${names(working)} ${verb(working, "is", "are")} at work`,
     detail: `${names(next.who)} ${verb(next.who, "starts", "start")} next, at ${at(next.wait)} your time.`,
   }
@@ -213,7 +216,7 @@ function Timeline() {
   }, [people, now])
 
   const working = sorted.filter((person) => person.working).map((person) => person.teammate)
-  const { headline, detail } = useMemo(() => verdictFor(people, now), [people, now])
+  const { headline, detail, others = [] } = useMemo(() => verdictFor(people, now), [people, now])
   const { place } = useViewerPlace()
 
   return (
@@ -227,7 +230,12 @@ function Timeline() {
             aria-atomic="true"
             className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[34px]"
           >
-            {headline}
+            {/* "N others" opens onto the people it stands for. */}
+            {others.length === 0
+              ? headline
+              : headline.split(/(\d+ others)/).map((part, index) =>
+                  index === 1 ? <OthersList key="others" people={others}>{part}</OthersList> : part
+                )}
           </h1>
           <p className="mt-2 text-muted-foreground">
             {detail}

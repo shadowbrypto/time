@@ -1,0 +1,5 @@
+#!/bin/sh
+# Before every commit: no file, export or dependency may be left unused
+# (knip.json says what counts as an entry point), and the tests must pass.
+# Installed by `npm install` (the "prepare" script points git at this folder).
+npm run --silent check

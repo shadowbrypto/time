@@ -1,4 +1,4 @@
-import { daylight, describeDayShift, describeOffset, formatHour, formatHourRange, formatMinuteRange, isWorkingAt, listNames, minutesUntil, shortPlace, zoneName, zoneOffset } from './time';
+import { daylight, describeDayShift, describeOffset, formatHour, formatHourRange, formatMinuteRange, isWorkingAt, listNames, minutesUntil, shortPlace, signedDayShift, zoneName, zoneOffset } from './time';
 
 const teammate = { workingHours: { start: '08:00', end: '22:00' } };
 
@@ -15,6 +15,9 @@ test('names the day only when it differs', () => {
   expect(describeDayShift(0)).toBe('');
   expect(describeDayShift(1)).toBe('tomorrow');
   expect(describeDayShift(-1)).toBe('yesterday');
+  expect(signedDayShift(1)).toBe('+1d');
+  expect(signedDayShift(-1)).toBe('−1d');
+  expect(signedDayShift(0)).toBe('');
 });
 
 test('working hours include the start and exclude the end', () => {

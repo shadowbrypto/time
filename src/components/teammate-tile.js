@@ -1,6 +1,6 @@
 import { memo } from "react"
 import { cn } from "../lib/utils"
-import { clockParts, describeDayShift, describeOffset, signedOffset, surfaceFor } from "../lib/time"
+import { clockParts, describeDayShift, describeOffset, signedDayShift, signedOffset, surfaceFor } from "../lib/time"
 import { Avatar } from "./avatar"
 import { ContactHandle, PlatformBadge } from "./contact-handle"
 import { DayMeter } from "./day-meter"
@@ -16,8 +16,9 @@ function TeammateTileBase({ teammate, minutes, offset, dayShift, working, local 
   const { digits, period } = clockParts(local)
   const day = describeDayShift(dayShift)
   // Beside the place, how far ahead or behind they are at its shortest:
-  // "(+3h)", "(−9h, yesterday)". Someone on the viewer's own clock gets nothing.
-  const when = [signedOffset(offset), day].filter(Boolean).join(", ")
+  // "(+3h)", "(−9h, −1d)", short enough to stay on the place's line. Read out,
+  // it is in words. Someone on the viewer's own clock gets nothing.
+  const when = [signedOffset(offset), signedDayShift(dayShift)].filter(Boolean).join(", ")
   const whenInWords = [offset !== 0 && `${describeOffset(offset)}${offset > 0 ? " of you" : " you"}`, day].filter(Boolean).join(", ")
   const surface = surfaceFor(minutes)
   const muted = surface.dark ? "text-night-muted" : "text-day-muted"

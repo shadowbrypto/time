@@ -42,7 +42,7 @@ export function Avatar({ teammate, size = 40, label, loading = "eager", classNam
   )
 }
 
-export const OVERLAP = 8
+const OVERLAP = 8
 
 // One place in the pile. A closed slot has no width, so opening it pushes its
 // neighbours aside continuously while the face fades and grows in with it.
