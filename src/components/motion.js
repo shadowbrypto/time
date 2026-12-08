@@ -246,7 +246,10 @@ export function useThumb(activeKey) {
 
   useLayoutEffect(() => {
     if (!group) return undefined
-    const measure = () => {
+    // `cause`: the choice changed ("choice"), or only the room did ("room").
+    // The thumb travels to a new choice; when its control is resized (a
+    // sidebar opening, a window dragged) it simply keeps its place in it.
+    const measure = (cause) => {
       const active = group.querySelector('[data-active="true"]')
       const next = active
         ? {
@@ -259,12 +262,14 @@ export function useThumb(activeKey) {
           }
         : null
       setBox((current) =>
-        current && next && Object.keys(next).every((key) => current[key] === next[key]) ? current : next
+        current && next && Object.keys(next).every((key) => current[key] === next[key])
+          ? current
+          : next && { ...next, cause }
       )
     }
-    measure()
+    measure("choice")
     if (typeof ResizeObserver === "undefined") return undefined
-    const observer = new ResizeObserver(measure)
+    const observer = new ResizeObserver(() => measure("room"))
     observer.observe(group)
     Array.from(group.children).forEach((child) => observer.observe(child))
     return () => observer.disconnect()
@@ -279,7 +284,7 @@ export function useThumb(activeKey) {
         width: box.w,
         height: box.h,
         transform: `translate(${box.x}px, ${box.y}px)`,
-        transition: travel ? `transform ${MOVE}ms ${TRAVEL}, width ${MOVE}ms ${TRAVEL}` : "none",
+        transition: travel && box.cause === "choice" ? `transform ${MOVE}ms ${TRAVEL}, width ${MOVE}ms ${TRAVEL}` : "none",
       }
     : { opacity: 0 }
   return [ref, style, box, travel]

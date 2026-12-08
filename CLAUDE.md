@@ -37,7 +37,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/section-title.js` — `SectionTitle`: the heading of every page section (dither tick, small capitals, hairline)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
 - `src/components/presence.js` — the "N working" pill
-- `src/components/others-list.js` — the headline's "N others": a dotted underline that opens a card of the people it stands for
+- `src/components/others-list.js` — the headline's "N others": a dotted underline that fans the names of the people it stands for onto a half circle under the words
 - `src/components/WorldMap.js` — the team map: pins, hover card, Everyone / Working / Off filter
 - `src/components/dither-map.js` — the map itself as an ordered dither on a canvas (land, day and night, pointer effects)
 - `src/components/zone-map.js` — head of a time-zone tile: the dithered world on that hour's sky colour, dots gathering on the zone's cities

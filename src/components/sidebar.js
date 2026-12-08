@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { NavLink } from "react-router-dom"
-import { ChevronLeft, Monitor, Moon, Sun } from "lucide-react"
+import { Monitor, Moon, PanelLeft, Sun } from "lucide-react"
 import { cn } from "../lib/utils"
 import { clockParts, shortPlace, useNow } from "../lib/time"
 import { useViewerPlace } from "../lib/viewer-place"
@@ -151,14 +151,11 @@ export function Sidebar({ className }) {
             data-tip-side={collapsed ? "right" : "bottom"}
             className={cn(iconCell, iconButton, "rounded-full")}
           >
-            <span className={iconDisc}>
-              {/* One chevron that turns with the panel. */}
-              <ChevronLeft
-                aria-hidden="true"
-                {...utilityIcon}
-                size={18}
-                style={{ transform: collapsed ? "rotate(180deg)" : "none", transition: `transform ${MOVE}ms ${TRAVEL}` }}
-              />
+            {/* The panel glyph in a hairline circle that is always there, so
+                it reads as a button at rest. It says "sidebar" either way
+                round, so it does not turn. */}
+            <span className={cn(iconDisc, "border border-border")}>
+              <PanelLeft aria-hidden="true" {...utilityIcon} size={18} />
             </span>
           </button>
           <span translate="no" className={cn(label(collapsed), "text-[17px] font-semibold tracking-[-0.01em]")}>
@@ -263,7 +260,10 @@ export function Sidebar({ className }) {
               aria-label="Appearance"
               inert={collapsed}
               onKeyDown={onRadioKeyDown}
-              className={cn(label(collapsed), "absolute inset-0 flex items-stretch gap-0.5 rounded-full border border-tile-line p-[3px]")}
+              // Always as wide as the open panel's inside (252 less its 12px
+              // margin, border and padding), so collapsing only covers it:
+              // the choices and the thumb never squeeze and never travel.
+              className={cn(label(collapsed), "absolute left-0 top-0 flex h-11 w-[214px] items-stretch gap-0.5 rounded-full border border-tile-line p-[3px]")}
             >
               {/* One thumb slides to the choice. */}
               <span

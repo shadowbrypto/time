@@ -1,31 +1,79 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Avatar } from "./avatar"
-import { ARRIVAL, EXIT, FADE, usePresence } from "./motion"
+import { ARRIVAL, EXIT, FADE, MOVE, TRAVEL, usePresence } from "./motion"
 
 /*
   The "5 others" of the headline, as something you can ask about. It carries
-  a dotted underline; pointing at it, focusing it or tapping it opens a small
-  card under the words with the people it stands for: photo, name and place.
-  The card looks like the map's hover card.
+  a dotted underline; pointing at it, focusing it or tapping it fans the
+  people it stands for out of the words, onto a half circle hung under them.
+  Names only, as the headline itself gives names: each one a small label that
+  reads outward from its place on the arc. The labels are the app's ink pill
+  (the selected side of its switches), so they stand clear of whatever part
+  of the page they land on, in either theme.
 */
 const EDGE = 8
+// A label's height, and the least room between two labels or under the words.
+const LABEL = 28
+const GAP = 6
+
+// Where the labels stand: angles from the right end round the bottom to the
+// left, listed left to right. Three or more take the whole half circle; one
+// hangs straight down and two share it.
+const angles = (count) =>
+  Array.from({ length: count }, (_, index) =>
+    count < 3 ? Math.PI * (1 - (index + 0.5) / count) : Math.PI * (1 - index / (count - 1))
+  )
+
+// How much of a label lies left of its place: all of it at the left end of
+// the arc, half at the bottom, none at the right end.
+const leftShare = (angle) => (1 - Math.cos(angle)) / 2
+
+// The labels' boxes on an arc `rx` wide and `ry` deep, around its centre.
+const boxesOn = (widths, rx, ry) =>
+  angles(widths.length).map((angle, index) => {
+    const left = rx * Math.cos(angle) - leftShare(angle) * widths[index]
+    const top = ry * Math.sin(angle) - LABEL / 2
+    return { left, right: left + widths[index], top, bottom: top + LABEL }
+  })
+
+const crowded = (boxes) =>
+  boxes.some((a, index) =>
+    boxes.slice(index + 1).some((b) => a.left < b.right + GAP && b.left < a.right + GAP && a.top < b.bottom + GAP && b.top < a.bottom + GAP)
+  )
+
+// The smallest arc that holds labels of these widths apart: at least as wide
+// as the words, then wider until nothing touches, up to the room the window
+// gives (`widest`); past that it grows deeper instead.
+function arcFor(widths, wordWidth, widest) {
+  let rx = Math.min(widest, Math.max(40, wordWidth / 2))
+  while (rx < widest && crowded(boxesOn(widths, rx, rx))) rx = Math.min(widest, rx + 4)
+  let ry = rx
+  while (ry < 600 && crowded(boxesOn(widths, rx, ry))) ry += 4
+  return { rx, ry }
+}
 
 export function OthersList({ people, children }) {
   const [open, setOpen] = useState(false)
   const [mounted, shown] = usePresence(open, EXIT)
-  const [shift, setShift] = useState(0)
+  const [arc, setArc] = useState({ rx: 64, ry: 64, shift: 0 })
   const rootRef = useRef(null)
-  const cardRef = useRef(null)
+  const fanRef = useRef(null)
 
-  // Near the side of a narrow screen the card slides over to stay whole.
+  // The arc is sized to the words and the names, and near the side of a
+  // narrow screen it slides over to stay whole.
   useLayoutEffect(() => {
-    if (!mounted || !rootRef.current || !cardRef.current) return
+    if (!mounted || !rootRef.current || !fanRef.current) return
+    const widths = Array.from(fanRef.current.children, (label) => label.offsetWidth)
     const word = rootRef.current.getBoundingClientRect()
-    const half = cardRef.current.offsetWidth / 2
     const centre = word.left + word.width / 2
     const room = document.documentElement.clientWidth
-    setShift(Math.max(EDGE + half - centre, Math.min(0, room - EDGE - half - centre)))
-  }, [mounted])
+    const widest = Math.max(24, room / 2 - EDGE - Math.max(...widths))
+    const { rx, ry } = arcFor(widths, word.width, widest)
+    const boxes = boxesOn(widths, rx, ry)
+    const left = Math.min(...boxes.map((box) => box.left))
+    const right = Math.max(...boxes.map((box) => box.right))
+    const shift = Math.max(EDGE - (centre + left), Math.min(0, room - EDGE - (centre + right)))
+    setArc({ rx, ry, shift })
+  }, [mounted, people])
 
   useEffect(() => {
     if (!open) return undefined
@@ -42,6 +90,10 @@ export function OthersList({ people, children }) {
       document.removeEventListener("keydown", escape)
     }
   }, [open])
+
+  const { rx, ry, shift } = arc
+  // One after another from the left, the whole fan inside about 160ms.
+  const step = people.length > 1 ? Math.min(40, 160 / (people.length - 1)) : 0
 
   return (
     <span
@@ -63,26 +115,36 @@ export function OthersList({ people, children }) {
         {children}
       </button>
       {mounted && (
-        // The padding above the card joins it to the words, so the pointer
-        // can travel onto it without it closing.
-        <span aria-hidden="true" className="absolute left-1/2 top-full z-30 block pt-2" style={{ transform: `translateX(calc(-50% + ${shift}px))` }}>
-          <span
-            ref={cardRef}
-            className="block rounded-xl border border-border/60 bg-popover p-1.5 text-popover-foreground shadow-[0_8px_30px_rgb(0_0_0/0.18)]"
-            style={{
-              opacity: shown ? 1 : 0,
-              transform: shown ? "none" : "translateY(-4px)",
-              transition: `opacity ${shown ? FADE : EXIT}ms ${ARRIVAL}, transform ${shown ? FADE : EXIT}ms ${ARRIVAL}`,
-            }}
-          >
-            {people.map((person) => (
-              <span key={person.name} className="flex items-center gap-2.5 rounded-[7px] px-2 py-1.5">
-                <Avatar teammate={person} size={24} />
-                <span className="text-[14px] font-medium leading-none tracking-normal">{person.name}</span>
-                <span className="ml-auto pl-4 text-[13px] font-normal leading-none tracking-normal text-muted-foreground">{person.timezoneDisplay}</span>
+        // The centre of the arc, just under the middle of the words. The
+        // labels are read, not used, so the pointer passes through them.
+        <span
+          ref={fanRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-full z-30 block"
+          style={{ marginTop: GAP + LABEL / 2, transform: `translateX(${shift}px)` }}
+        >
+          {angles(people.length).map((angle, index) => {
+            const person = people[index]
+            const x = shown ? rx * Math.cos(angle) : 0
+            const y = shown ? ry * Math.sin(angle) : 0
+            const delay = shown ? index * step : 0
+            return (
+              <span
+                key={person.name}
+                className="absolute left-0 top-0 flex items-center rounded-full bg-foreground px-3 text-[14px] font-medium leading-none tracking-normal text-background shadow-[0_4px_16px_rgb(0_0_0/0.18)]"
+                style={{
+                  height: LABEL,
+                  opacity: shown ? 1 : 0,
+                  transform: `translate(calc(${-leftShare(angle) * 100}% + ${x}px), calc(-50% + ${y}px)) scale(${shown ? 1 : 0.6})`,
+                  transition: shown
+                    ? `transform ${MOVE}ms ${TRAVEL} ${delay}ms, opacity ${FADE}ms ${ARRIVAL} ${delay}ms`
+                    : `transform ${EXIT}ms ${TRAVEL}, opacity ${EXIT}ms ${ARRIVAL}`,
+                }}
+              >
+                {person.name}
               </span>
-            ))}
-          </span>
+            )
+          })}
         </span>
       )}
     </span>
