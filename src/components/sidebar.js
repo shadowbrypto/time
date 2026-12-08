@@ -161,6 +161,7 @@ export function Sidebar({ className }) {
             </span>
           </button>
           <span translate="no" className={cn(label(collapsed), "text-[17px] font-semibold tracking-[-0.01em]")}>
+            <img src="/favicon.svg" alt="" width="22" height="22" className="mr-2 inline-block align-[-5px]" />
             Teamline
           </span>
         </div>
@@ -225,7 +226,8 @@ export function Sidebar({ className }) {
               */}
               <div className="flex h-[72px] min-w-0 flex-1 flex-col justify-between py-2 supports-[text-box:trim-both_cap_alphabetic]:py-[5px]">
                 <p className={cn("truncate text-[12px] leading-none text-muted-foreground", trimmedClip)} data-tip={`Your time in ${place}`}>
-                  Your time in {place}
+                  <span className="sr-only">Your time in </span>
+                  {place}
                 </p>
                 <p className={cn("flex items-baseline gap-1 leading-none", trimmed)} style={{ marginLeft: digitInset(digits) }}>
                   <span className="time-numerals text-[30px] font-light tracking-[-0.02em]">{digits}</span>
@@ -359,6 +361,7 @@ export function MobileBar() {
   return (
     <div className="mb-4 flex h-10 items-center justify-between md:hidden">
       <span translate="no" className="text-[17px] font-semibold tracking-[-0.01em]">
+        <img src="/favicon.svg" alt="" width="22" height="22" className="mr-2 inline-block align-[-5px]" />
         Teamline
       </span>
       <button
