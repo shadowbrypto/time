@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { smoothstep, threshold } from "../lib/dither"
-import { skyAt } from "./sky-glyph"
+import { skyGround } from "../lib/sky"
 import { LAT_TOP, STEP, places, useShapes } from "./WorldMap"
 
 /*
@@ -120,14 +120,12 @@ export function ZoneMap({ minutes, timezones, className }) {
     })
   }, [shapes, zoneKey, size])
 
-  const sky = skyAt(((minutes % 1440) + 1440) % 1440)
-  const base = `color-mix(in oklab, ${sky.top} 72%, ${sky.bottom})`
   return (
     <div
       aria-hidden="true"
       className={className}
       style={{
-        backgroundImage: `linear-gradient(color-mix(in oklab, ${base} 80%, #081428), color-mix(in oklab, ${base} 38%, #081428))`,
+        backgroundImage: skyGround(minutes),
       }}
     >
       <canvas ref={canvasRef} className="block h-full w-full" style={{ imageRendering: "pixelated" }} />

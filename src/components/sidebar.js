@@ -2,8 +2,10 @@ import { useRef, useState } from "react"
 import { NavLink } from "react-router-dom"
 import { ChevronLeft, Monitor, Moon, Sun } from "lucide-react"
 import { cn } from "../lib/utils"
-import { clockParts, shortPlace, useNow, viewerCity, viewerPlace } from "../lib/time"
+import { clockParts, shortPlace, useNow } from "../lib/time"
+import { useViewerPlace } from "../lib/viewer-place"
 import { CityCode } from "./city-code"
+import { SideArt } from "./side-art"
 import { Glyph, utilityIcon } from "./icons"
 import { useThumb } from "./motion"
 import { useTheme } from "./theme-provider"
@@ -20,7 +22,7 @@ const themes = [
 ]
 
 const collapsedKey = "timetosync-sidebar-collapsed"
-// Short enough to sit beside the photo on one line in any language.
+// Short enough to sit beside the city tile on one line in any language.
 const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" })
 
 // Width moves on the travel curve; labels fade out before the edge reaches
@@ -81,7 +83,7 @@ const trimmed = "[text-box:trim-both_cap_alphabetic]"
 // 4px of room underneath and take it back with a margin so nothing moves.
 const trimmedClip = `${trimmed} supports-[text-box:trim-both_cap_alphabetic]:-mb-1 supports-[text-box:trim-both_cap_alphabetic]:pb-1`
 
-const row = "flex h-11 w-full items-center rounded-[10px] text-[15px] font-medium transition-colors duration-150"
+const row = "flex h-11 w-full items-center rounded-full text-[15px] font-medium transition-colors duration-150"
 
 // Hover is a whisper, selection is a statement. A hovered row only warms its
 // text to full strength over a tint a third as strong as the selected row's
@@ -99,7 +101,7 @@ export function Sidebar({ className }) {
   const { theme, setTheme } = useTheme()
   const now = useNow()
   const { digits, period } = clockParts(now)
-  const city = viewerCity()
+  const { city, place, coordinates } = useViewerPlace()
   const hasPhoto = Boolean(city)
   const minutes = now.getHours() * 60 + now.getMinutes()
   const activeTheme = themes.find((item) => item.id === theme) || themes[2]
@@ -174,7 +176,9 @@ export function Sidebar({ className }) {
               className={({ isActive }) =>
                 cn(
                   row,
-                  isActive ? "bg-muted text-foreground" : rowHover
+                  // The page you are on is an ink pill, like every other
+                  // choice in the app (the view switch, the map's filter).
+                  isActive ? "bg-foreground text-background" : rowHover
                 )
               }
             >
@@ -191,6 +195,9 @@ export function Sidebar({ className }) {
             </NavLink>
           ))}
         </nav>
+
+        {/* The top of a globe behind the clock, your own place picked out on it. */}
+        <SideArt coordinates={coordinates} className={cn(label(collapsed), "-mx-3 mt-3")} />
 
         <div className="mt-auto">
           {/* Your own clock, on every page. */}
@@ -209,15 +216,16 @@ export function Sidebar({ className }) {
               {/*
                 Aligned on the ink, not the line boxes. Each line's box is
                 trimmed to its capital height and baseline (`trimmed`), so the
-                place's capitals sit level with the photo's top edge, the date's
-                baseline with its bottom edge, and the two gaps around the time
-                are equal. The large numerals are pulled left by their first
+                place's capitals sit 5px inside the tile's top edge, the date's
+                baseline 5px inside its bottom edge (level edges made the text
+                look taller than the rounded tile), and the two gaps around the
+                time are equal. The large numerals are pulled left by their first
                 digit's side bearing so all three lines share one left edge. Browsers without
                 text-box trimming fall back to 3px of padding.
               */}
-              <div className="flex h-[72px] min-w-0 flex-1 flex-col justify-between py-[3px] supports-[text-box:trim-both_cap_alphabetic]:py-0">
-                <p className={cn("truncate text-[12px] leading-none text-muted-foreground", trimmedClip)} data-tip={`Your time in ${viewerPlace()}`}>
-                  Your time in {viewerPlace()}
+              <div className="flex h-[72px] min-w-0 flex-1 flex-col justify-between py-2 supports-[text-box:trim-both_cap_alphabetic]:py-[5px]">
+                <p className={cn("truncate text-[12px] leading-none text-muted-foreground", trimmedClip)} data-tip={`Your time in ${place}`}>
+                  Your time in {place}
                 </p>
                 <p className={cn("flex items-baseline gap-1 leading-none", trimmed)} style={{ marginLeft: digitInset(digits) }}>
                   <span className="time-numerals text-[30px] font-light tracking-[-0.02em]">{digits}</span>
@@ -245,19 +253,19 @@ export function Sidebar({ className }) {
           </div>
 
           <div className="relative h-11">
-            {/* Expanded: all three choices. Outer 10px, 3px inset, so 7px inside. */}
+            {/* Expanded: all three choices, as the same ink pill as the app's other switches. */}
             <div
               ref={groupRef}
               role="radiogroup"
               aria-label="Appearance"
               inert={collapsed}
               onKeyDown={onRadioKeyDown}
-              className={cn(label(collapsed), "absolute inset-0 flex items-stretch gap-0.5 rounded-[10px] bg-muted p-[3px]")}
+              className={cn(label(collapsed), "absolute inset-0 flex items-stretch gap-0.5 rounded-full border border-tile-line p-[3px]")}
             >
               {/* One thumb slides to the choice. */}
               <span
                 aria-hidden="true"
-                className="absolute left-0 top-0 rounded-[7px] bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.12)] dark:bg-accent dark:shadow-none"
+                className="absolute left-0 top-0 rounded-full bg-foreground"
                 style={thumb}
               />
               {themes.map((item, index) => {
@@ -277,8 +285,8 @@ export function Sidebar({ className }) {
                     data-tip={item.label}
                     onClick={() => setTheme(item.id)}
                     className={cn(
-                      "relative flex flex-1 items-center justify-center rounded-[7px] transition-colors duration-200",
-                      selected ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                      "relative flex flex-1 items-center justify-center rounded-full transition-colors duration-200",
+                      selected ? "text-background" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <item.icon aria-hidden="true" {...utilityIcon} fill="currentColor" />

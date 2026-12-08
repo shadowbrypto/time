@@ -18,8 +18,8 @@ import {
   surfaceFor,
   toMinutes,
   useNow,
-  viewerPlace,
 } from "../lib/time"
+import { useViewerPlace } from "../lib/viewer-place"
 import { isRangeKey, joinRuns, sameRange, stepRange } from "../lib/ranges"
 import { Avatar, Facepile } from "../components/avatar"
 import { ARRIVAL, Swap, TRAVEL, useLastValue, useListPresence, usePresence } from "../components/motion"
@@ -84,6 +84,20 @@ const whoIsMissing = (list) =>
 
 const percent = (slots) => `${(slots / SLOTS) * 100}%`
 
+// Day and night cells are flat. The hours between them, dawn and dusk, are a
+// dither of the two, as the maps are drawn: a grid of 2px dots of the other
+// tone over the nearer one, so twilight reads as day and night mixing rather
+// than as a third and fourth grey.
+const DAY_TONE = "hsl(var(--day))"
+const NIGHT_TONE = "hsl(var(--night))"
+const dots = (colour) => ({ backgroundImage: `conic-gradient(${colour} 25%, transparent 0)`, backgroundSize: "4px 4px" })
+function cellSurface(surface) {
+  if (surface.level === 1 || surface.level === 0) return surface.style
+  return surface.dark
+    ? { backgroundColor: `color-mix(in oklab, ${DAY_TONE} 10%, ${NIGHT_TONE})`, ...dots(`color-mix(in oklab, ${DAY_TONE} 55%, ${NIGHT_TONE})`) }
+    : { backgroundColor: `color-mix(in oklab, ${DAY_TONE} 90%, ${NIGHT_TONE})`, ...dots(`color-mix(in oklab, ${DAY_TONE} 50%, ${NIGHT_TONE})`) }
+}
+
 // One person's day. Each cell is shaded by the time of day it is for them
 // (the same night-to-day surfaces as the Timeline), and a green line runs
 // under their working hours. Hours are only printed where the working day
@@ -106,7 +120,7 @@ const TrackRow = memo(function TrackRow({ participant }) {
           return (
             <div
               key={slot}
-              style={surface.style}
+              style={cellSurface(surface)}
               className={cn(
                 "relative h-full min-w-0 flex-1",
                 surface.dark ? "text-night-foreground" : "text-day-foreground",
@@ -206,7 +220,7 @@ function Scheduler() {
     scroller.scrollLeft = (minute / DAY_MINUTES) * tracks.offsetWidth - scroller.clientWidth / 3
   }, [])
 
-  const place = useMemo(() => viewerPlace(), [])
+  const { place } = useViewerPlace()
 
   const participants = useMemo(() => {
     const you = {

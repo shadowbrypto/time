@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { threshold } from "../lib/dither"
-import { skyAt } from "./sky-glyph"
+import { skyGround } from "../lib/sky"
 import { cn } from "../lib/utils"
 
 /*
@@ -73,8 +73,6 @@ export function CityCode({ code, minutes, size = 72, className }) {
     if (canvasRef.current) paintCode(canvasRef.current, code, size)
   }, [code, size])
 
-  const sky = skyAt(((minutes % 1440) + 1440) % 1440)
-  const base = `color-mix(in oklab, ${sky.top} 72%, ${sky.bottom})`
   return (
     <div
       aria-hidden="true"
@@ -82,7 +80,7 @@ export function CityCode({ code, minutes, size = 72, className }) {
       style={{
         width: size,
         height: size,
-        backgroundImage: `linear-gradient(color-mix(in oklab, ${base} 80%, #081428), color-mix(in oklab, ${base} 38%, #081428))`,
+        backgroundImage: skyGround(minutes),
       }}
     >
       <canvas ref={canvasRef} className="block h-full w-full" style={{ imageRendering: "pixelated" }} />

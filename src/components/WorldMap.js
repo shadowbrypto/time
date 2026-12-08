@@ -207,7 +207,7 @@ function FilterLabel({ item, count }) {
         />
       )}
       {item.label}
-      <span className="time-numerals font-normal">{count}</span>
+      <span className="time-numerals text-[12px] font-normal opacity-60">{count}</span>
     </>
   )
 }

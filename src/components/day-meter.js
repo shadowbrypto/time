@@ -1,21 +1,19 @@
+import { useEffect, useRef, useState } from "react"
 import { Moon } from "lucide-react"
+import { threshold } from "../lib/dither"
 import { cn } from "../lib/utils"
 import { formatHourRange, isWorkingAt, mod, toMinutes } from "../lib/time"
 
 /*
   Where someone is in their own day, as a ruler under their card.
 
-  The ruler is their whole 24 hours, a tick per half hour, as the Clock app
-  draws time. Taller ticks are their working day: solid for the working time
-  still ahead of them, quieter once it has passed or while they are off. The
-  one orange tick is now, and the line underneath says it in words. The ticks
-  are tints of the card's own text colour, so they sit on light, dusk and
-  night cards alike.
+  The ruler is their whole 24 hours as a strip of dither (DitherStrip), with
+  one orange column for now, and the line underneath says it in words. It is
+  drawn in the card's own text colour, so it sits on light, dusk and night
+  cards alike.
 */
 
 const DAY = 1440
-const ink = (percent) => `color-mix(in srgb, currentColor ${percent}%, transparent)`
-const pct = (minutes) => `${(mod(minutes, DAY) / DAY) * 100}%`
 
 const duration = (minutes) => {
   if (minutes < 60) return `${Math.max(1, Math.round(minutes))} min`
@@ -38,25 +36,85 @@ export function readDay(teammate, minutes) {
   return { start, end, length, working, left, until, status, amount: duration(working ? left : until), hours: formatHourRange(start, end) }
 }
 
-const halves = Array.from({ length: 48 }, (_, half) => half)
+// The day as one strip of ordered dither, 2px cells, in the card's own text
+// colour. Off hours are a dotted baseline. The working day fills up: the part
+// already spent thickens from a few dots at its start to dense at now, and
+// what is still ahead is solid. "Now" is one orange column in the same grid.
+const CELL = 2
+const STRIP_ROWS = 5
 
-function Ticks({ day, minutes }) {
-  const nowHalf = Math.floor(mod(minutes, DAY) / 30)
+function DitherStrip({ day, minutes }) {
+  const canvasRef = useRef(null)
+  const [width, setWidth] = useState(0)
+  const [theme, setTheme] = useState(0)
+  const nowRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || typeof ResizeObserver === "undefined") return undefined
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)))
+    observer.observe(canvas)
+    // The card's text colour changes with the theme.
+    const watcher = new MutationObserver(() => setTheme((value) => value + 1))
+    watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    return () => {
+      observer.disconnect()
+      watcher.disconnect()
+    }
+  }, [])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || width === 0 || /jsdom/.test(navigator.userAgent)) return
+    const context = canvas.getContext("2d")
+    const cols = Math.floor(width / CELL)
+    canvas.width = cols
+    canvas.height = STRIP_ROWS
+    const [r, g, b] = getComputedStyle(canvas).color.match(/[\d.]+/g).map(Number)
+    const image = context.createImageData(cols, STRIP_ROWS)
+    const spent = mod(minutes - day.start, DAY)
+    for (let x = 0; x < cols; x += 1) {
+      const at = ((x + 0.5) / cols) * DAY
+      const into = mod(at - day.start, DAY)
+      const inDay = into < day.length
+      const ahead = day.working && mod(at - minutes, DAY) < day.left
+      for (let y = 0; y < STRIP_ROWS; y += 1) {
+        let alpha = 0
+        if (ahead) alpha = 0.9
+        else if (inDay) {
+          const grown = day.working ? into / Math.max(1, spent) : 0.5
+          if (0.12 + 0.6 * grown > threshold(x, y)) alpha = 0.62
+        } else if (y === 2 && x % 3 === 0) alpha = 0.4
+        if (!alpha) continue
+        const cell = (y * cols + x) * 4
+        image.data[cell] = r
+        image.data[cell + 1] = g
+        image.data[cell + 2] = b
+        image.data[cell + 3] = Math.round(alpha * 255)
+      }
+    }
+    // Now: one orange column in the grid, a clear cell either side of it.
+    const nowCol = Math.min(cols - 1, Math.floor((mod(minutes, DAY) / DAY) * cols))
+    const orange = getComputedStyle(nowRef.current).backgroundColor.match(/[\d.]+/g).map(Number)
+    for (let y = 0; y < STRIP_ROWS; y += 1) {
+      ;[-1, 0, 1].forEach((dx) => {
+        const x = nowCol + dx
+        if (x < 0 || x >= cols) return
+        const cell = (y * cols + x) * 4
+        image.data[cell] = orange[0]
+        image.data[cell + 1] = orange[1]
+        image.data[cell + 2] = orange[2]
+        image.data[cell + 3] = dx === 0 ? 255 : 0
+      })
+    }
+    context.putImageData(image, 0, 0)
+  }, [day.start, day.length, day.left, day.working, minutes, width, theme])
+
   return (
-    <div className="flex h-4 items-center justify-between">
-      {halves.map((half) => {
-        const at = half * 30
-        const inDay = mod(at - day.start, DAY) < day.length
-        const ahead = day.working && mod(at - minutes, DAY) < day.left
-        if (half === nowHalf) return <span key={half} className="h-4 w-[3px] rounded-full bg-now" />
-        return (
-          <span
-            key={half}
-            className={cn("w-0.5 rounded-full", inDay ? "h-2.5" : "h-1.5")}
-            style={{ background: ink(ahead ? 88 : inDay ? 40 : 18) }}
-          />
-        )
-      })}
+    <div className="relative flex h-4 items-center">
+      <canvas ref={canvasRef} className="block h-2.5 w-full" style={{ imageRendering: "pixelated" }} />
+      {/* Only read for its colour, the app's "now" orange. */}
+      <span ref={nowRef} className="hidden bg-now" />
     </div>
   )
 }
@@ -84,7 +142,7 @@ export function DayMeter({ teammate, minutes, muted, strong }) {
   const day = readDay(teammate, minutes)
   return (
     <div className="mt-3" role="img" aria-label={`${day.status}. Working hours ${day.hours}.`}>
-      <Ticks day={day} minutes={minutes} />
+      <DitherStrip day={day} minutes={minutes} />
       <div className={cn("mt-2 flex items-center justify-between gap-3 text-[13px]", muted)}>
         <Status day={day} strong={strong} />
         <span className="time-numerals shrink-0">{day.hours}</span>

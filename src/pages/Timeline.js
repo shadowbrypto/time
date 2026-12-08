@@ -11,7 +11,6 @@ import {
   minutesUntil,
   surfaceFor,
   useNow,
-  viewerPlace,
   zoneName,
   zoneOffset,
 } from "../lib/time"
@@ -24,6 +23,7 @@ import { Place, RoleTag } from "../components/meta-line"
 import { PresenceSummary } from "../components/presence"
 import { TeammateTile } from "../components/teammate-tile"
 import { ZoneMap } from "../components/zone-map"
+import { useViewerPlace } from "../lib/viewer-place"
 import WorldMap from "../components/WorldMap"
 
 // Order for the "By role" view.
@@ -60,7 +60,8 @@ function PillLabel({ view, count }) {
     <>
       <Mark {...utilityIcon} size={14} aria-hidden="true" />
       {view.short}
-      <span className="time-numerals font-normal opacity-70">{count}</span>
+      {/* A size down: digits stand as tall as capitals, so at the label's size the count looked the larger of the two. */}
+      <span className="time-numerals text-[12px] font-normal opacity-60">{count}</span>
     </>
   )
 }
@@ -209,10 +210,11 @@ function Timeline() {
 
   const working = sorted.filter((person) => person.working).map((person) => person.teammate)
   const { headline, detail } = useMemo(() => verdictFor(people, now), [people, now])
+  const { place } = useViewerPlace()
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
         <div>
           {/* The headline changes as people start and finish, so it is announced. */}
           <h1
@@ -223,19 +225,20 @@ function Timeline() {
           >
             {headline}
           </h1>
-          <p className="mt-1.5 text-muted-foreground">
+          <p className="mt-2 text-muted-foreground">
             {detail}
             <span className="md:hidden">
               {" "}
               It’s <span className="time-numerals font-medium text-foreground">{formatClock(now)}</span> in{" "}
-              {viewerPlace()}.
+              {place}.
             </span>
           </p>
         </div>
         <PresenceSummary working={working} off={[]} />
       </header>
 
-      <section aria-labelledby="teammates-heading" className="space-y-4">
+      {/* The switch belongs to the headline above it: 24px, not the 32px between sections. */}
+      <section aria-labelledby="teammates-heading" className="!mt-6 space-y-4">
         <h2 id="teammates-heading" className="sr-only">
           Teammates
         </h2>
@@ -277,11 +280,6 @@ function Timeline() {
                         <p className="time-numerals mt-0.5 truncate text-[13px] leading-tight text-white/75">{group.detail}</p>
                       </div>
                       <p className="flex shrink-0 items-baseline gap-1 leading-none">
-                        {!group.working && (
-                          <span aria-hidden="true" className="mr-1.5 text-[12px] font-medium text-white/75">
-                            off
-                          </span>
-                        )}
                         <span className="time-numerals text-[30px] font-light tracking-[-0.02em]">{group.clock.digits}</span>
                         {group.clock.period && <span className="text-[13px] font-medium">{group.clock.period}</span>}
                         <span className="sr-only">{group.working ? ", in working hours" : ", off hours"}</span>
@@ -294,23 +292,23 @@ function Timeline() {
                     {group.people.map(({ teammate }) => (
                       <li
                         key={teammate.id}
-                        className="relative flex min-w-0 items-center gap-3 py-3 before:absolute before:left-12 before:right-0 before:top-0 before:h-px before:bg-border first:before:hidden"
+                        className="relative flex min-w-0 items-center gap-3 py-3 before:absolute before:left-[52px] before:right-0 before:top-0 before:h-px before:bg-border first:before:hidden"
                       >
+                        {/* Photo, name and handle are set exactly as on a
+                            teammate card, so the two views match. */}
                         <span className="relative flex shrink-0">
-                          <Avatar teammate={teammate} size={36} />
-                          <PlatformBadge teammate={teammate} size={16} className="absolute -bottom-1 -right-1" />
+                          <Avatar teammate={teammate} size={40} />
+                          <PlatformBadge teammate={teammate} size={18} className="absolute -bottom-1 -right-1" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-3">
-                            <h4 translate="no" className="truncate text-[15px] font-semibold leading-tight">
-                              {teammate.name}
-                            </h4>
-                            <Place place={teammate.timezoneDisplay} className="text-[13px] leading-tight text-muted-foreground" />
-                          </div>
-                          <div className="mt-1.5 flex items-center justify-between gap-3">
-                            <ContactHandle teammate={teammate} className="min-w-0 text-muted-foreground" />
-                            <RoleTag role={teammate.role} className="shrink-0 text-muted-foreground" />
-                          </div>
+                          <h4 translate="no" className="truncate text-[15px] font-semibold leading-tight">
+                            {teammate.name}
+                          </h4>
+                          <ContactHandle teammate={teammate} className="mt-0.5 text-muted-foreground" />
+                        </div>
+                        <div className="flex min-w-0 shrink-0 flex-col items-end gap-1.5">
+                          <Place place={teammate.timezoneDisplay} className="text-[13px] leading-tight text-muted-foreground" />
+                          <RoleTag role={teammate.role} className="text-muted-foreground" />
                         </div>
                       </li>
                     ))}

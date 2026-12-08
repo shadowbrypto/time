@@ -16,7 +16,7 @@ Guidance for Claude Code when working in this repository.
 - **Timeline** (`src/pages/Timeline.js`) — headline naming who is at work, teammate cards by role or by local time, and the world map.
 - **Scheduler** (`src/pages/Scheduler.js`) — pick people, drag a time range on a shared 24-hour grid; the headline gives the verdict. People and the picked range are kept in the URL.
 
-There is no backend. The only runtime request to another origin is the sidebar's city photo, from Wikipedia (`src/lib/city-photo.js`).
+There is no backend and no request to any other origin at runtime. The one server-side piece is a Netlify edge function, `netlify/edge-functions/geo.js` (`/api/geo`), which tells the app the visitor's city.
 
 ## Layout
 
@@ -25,10 +25,12 @@ There is no backend. The only runtime request to another origin is the sidebar's
 - `src/App.js` — routes inside `ThemeProvider` and `Layout`
 - `src/components/layout.js` — page shell: sidebar (desktop), top bar and tab bar (phone), global tooltip layer
 - `src/components/sidebar.js` — `Sidebar`, `TabBar`, `MobileBar`
+- `src/components/city-code.js` — the viewer's city as a short code in dither, beside the sidebar clock
+- `src/components/side-art.js` — the still half globe behind the sidebar clock, the viewer's city marked on it
 - `src/components/theme-provider.js` — light / dark / system; `public/theme-init.js` applies it before first paint
 - `src/components/teammate-tile.js` — one teammate card
 - `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
-- `src/components/day-meter.js` — the card's day ruler (a tick per half hour, orange tick for now) and the status line under it
+- `src/components/day-meter.js` — the card's day ruler (a strip of dither that fills up through the working day, one orange column for now) and the status line under it
 - `src/components/contact-handle.js` — `ContactHandle`, `PlatformBadge` (Telegram, Slack, X)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
 - `src/components/presence.js` — the "N working" pill
@@ -41,7 +43,8 @@ There is no backend. The only runtime request to another origin is the sidebar's
 - `src/components/icons.js` — filled navigation glyphs and the shared lucide icon settings
 - `src/components/motion.js` — enter/exit and swap helpers (`usePresence`, `useListPresence`, `Swap`) and the sliding thumb of segmented controls (`useThumb`)
 - `src/lib/time.js` — minute clock (`useNow`), offsets, `Intl` formatting (times, hours, numbers, name lists, "All day"), the time-of-day surface (`surfaceFor`)
-- `src/lib/city-photo.js` — `useCityPhoto`: a keyless Wikipedia lookup for a photo of the viewer's city, cached in localStorage
+- `src/lib/viewer-place.js` — `useViewerPlace`: the viewer's city from `/api/geo` when it keeps the device's time, otherwise the time zone's city
+- `src/lib/sky.js` — the colour of the sky through a day, as the ground of the dithered tiles
 - `src/lib/ranges.js` — the Scheduler grid's slot ranges: joining runs, keyboard steps
 - `src/data/teammates.js` — the roster
 
@@ -62,7 +65,7 @@ The look is Apple World Clock. The rules are written at the top of `src/index.cs
 ## Security and privacy
 
 - Never commit secrets. There is no `.env` file; the build needs none. Scan before committing.
-- Keep everything same-origin: `netlify.toml` sets a strict Content-Security-Policy (`script-src 'self'`; `connect-src` and `img-src` allow only this site plus Wikipedia's API and image host for the city photo). A new CDN, font host or API needs that policy updated deliberately.
+- Keep everything same-origin: `netlify.toml` sets a strict Content-Security-Policy (`script-src 'self'`; `connect-src` and `img-src` allow only this site). A new CDN, font host or API needs that policy updated deliberately.
 - No inline `<script>` in `index.html` (the CSP forbids it). Vite emits external module scripts only; `theme-init.js` stays a plain external script so it runs before first paint. Source maps are off in `vite.config.mjs`.
 - External links use `target="_blank"` with `rel="noopener noreferrer"`.
 - Teammate names and handles in the roster are invented placeholders.

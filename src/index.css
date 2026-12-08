@@ -47,12 +47,6 @@
     --night-foreground: 0 0% 100%;
     --night-muted: 240 4% 76%;
     --tile-line: 240 6% 85% / 1;
-
-    --map-land: 240 8% 86%;
-    --map-team: 240 5% 68%;
-    --map-night: 240 25% 14% / 0.26;
-    --map-night-line: 240 6% 52%;
-    --map-border: 0 0% 100% / 0.7;
     --map-line: 240 4% 62%;
     --map-off: 240 3% 56%;
   }
@@ -93,12 +87,6 @@
     --night-foreground: 240 5% 82%;
     --night-muted: 240 3% 58%;
     --tile-line: 240 2% 18% / 1;
-
-    --map-land: 240 2% 27%;
-    --map-team: 240 3% 46%;
-    --map-night: 0 0% 0% / 0.5;
-    --map-night-line: 240 3% 46%;
-    --map-border: 240 3% 11% / 0.8;
     --map-line: 240 3% 46%;
     --map-off: 240 3% 50%;
   }
