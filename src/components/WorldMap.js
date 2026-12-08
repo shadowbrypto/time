@@ -8,7 +8,7 @@ import { cn } from "../lib/utils"
 import { clockParts, formatClock, zoneOffset } from "../lib/time"
 import { Avatar } from "./avatar"
 import { DitherMap } from "./dither-map"
-import { useListPresence, useThumb } from "./motion"
+import { ARRIVAL, EXIT, FADE, MOVE, TRAVEL, useListPresence, useThumb } from "./motion"
 
 /*
   The world, lit as it is this minute.
@@ -35,8 +35,6 @@ const LAT_BOTTOM = -57
 const ROWS = (LAT_TOP - LAT_BOTTOM) / STEP
 const ASPECT = ROWS / COLS
 
-const TRAVEL = "cubic-bezier(0.45, 0, 0.1, 1)"
-const ARRIVAL = "cubic-bezier(0.25, 0.8, 0.25, 1)"
 
 export const places = {
   "Asia/Dubai": { coordinates: [55.2708, 25.2048], country: "United Arab Emirates" },
@@ -376,7 +374,7 @@ function WorldMap({ now, people }) {
             {pins.map((pin) => {
               const lit = pin.key === active
               return (
-                <g key={pin.key} style={{ opacity: pin.visible ? 1 : 0, transition: `opacity 220ms ${ARRIVAL}` }}>
+                <g key={pin.key} style={{ opacity: pin.visible ? 1 : 0, transition: `opacity ${FADE}ms ${ARRIVAL}` }}>
                   {Math.hypot(pin.x - pin.dotX, pin.y - pin.dotY) > pin.half && (
                     <line
                       x1={pin.x}
@@ -429,7 +427,7 @@ function WorldMap({ now, people }) {
                   opacity: pin.visible ? 1 : 0,
                   // The open pin lifts a little toward the reader.
                   transform: `translate(${pin.x - pin.width / 2}px, ${pin.y - avatar / 2 - (pin.key === active ? 2 : 0)}px) scale(${!pin.visible ? 0.5 : pin.key === active ? 1.12 : 1})`,
-                  transition: `transform 360ms ${TRAVEL}, opacity 200ms ${ARRIVAL}`,
+                  transition: `transform ${MOVE}ms ${TRAVEL}, opacity ${FADE}ms ${ARRIVAL}`,
                 }}
               >
                 {faces.map((person, index) => (
@@ -504,7 +502,7 @@ function WorldMap({ now, people }) {
                 className="pointer-events-none absolute inset-0 flex p-[3px] text-background"
                 style={{
                   clipPath: `inset(${thumbBox.y}px ${thumbBox.groupW - thumbBox.x - thumbBox.w}px ${thumbBox.groupH - thumbBox.y - thumbBox.h}px ${thumbBox.x}px round 999px)`,
-                  transition: thumbTravels ? `clip-path 280ms ${TRAVEL}` : "none",
+                  transition: thumbTravels ? `clip-path ${MOVE}ms ${TRAVEL}` : "none",
                 }}
               >
                 {filters.map((item) => (
@@ -542,8 +540,8 @@ function WorldMap({ now, people }) {
                   transform: phase === "in" ? "none" : `translateY(${below ? -4 : 4}px)`,
                   transition:
                     phase === "in"
-                      ? `opacity 160ms ${ARRIVAL}, transform 200ms ${ARRIVAL}`
-                      : "opacity 120ms linear, transform 160ms linear",
+                      ? `opacity ${FADE}ms ${ARRIVAL}, transform ${FADE}ms ${ARRIVAL}`
+                      : `opacity ${EXIT}ms linear, transform ${EXIT}ms linear`,
                 }}
               >
                 {/* Where, and its offset, as one quiet line; then the people. */}

@@ -6,8 +6,17 @@ import { cn } from "../lib/utils"
 // "before" look so it has something to transition from. Durations collapse
 // to nothing under prefers-reduced-motion (see index.css and `reducedMotion`).
 
+// One scale for the whole app, so everything that moves feels like one hand
+// made it. Two curves: TRAVEL for a thing going from one place or size to
+// another, ARRIVAL for a thing appearing or changing colour. Three lengths
+// (ms): FADE for appearing and for hover, MOVE for travelling and resizing,
+// EXIT for leaving, which is quicker than arriving. Tailwind's own
+// `transition-*` classes default to FADE and ARRIVAL (tailwind.config.js).
 export const TRAVEL = "cubic-bezier(0.45, 0, 0.1, 1)"
 export const ARRIVAL = "cubic-bezier(0.25, 0.8, 0.25, 1)"
+export const FADE = 160
+export const MOVE = 260
+export const EXIT = 120
 
 export const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -179,13 +188,13 @@ export function Swap({ id, children, easeHeight = false, exit = 110, className }
     box.style.height = `${from}px`
     box.style.overflow = "clip"
     void box.offsetHeight
-    box.style.transition = `height 260ms ${TRAVEL}`
+    box.style.transition = `height ${MOVE}ms ${TRAVEL}`
     box.style.height = `${to}px`
     releaseRef.current = setTimeout(() => {
       box.style.height = ""
       box.style.overflow = ""
       box.style.transition = ""
-    }, 280)
+    }, MOVE + 20)
   })
   useEffect(() => () => clearTimeout(releaseRef.current), [])
 
@@ -214,7 +223,7 @@ export function Swap({ id, children, easeHeight = false, exit = 110, className }
                 ? `opacity ${exit}ms linear`
                 : before
                   ? "none"
-                  : `opacity 200ms ${ARRIVAL} ${exit - 10}ms, transform 260ms ${ARRIVAL} ${exit - 10}ms`,
+                  : `opacity ${FADE}ms ${ARRIVAL} ${exit - 10}ms, transform ${FADE}ms ${ARRIVAL} ${exit - 10}ms`,
             }}
           >
             {latest.current[layer.id]}
@@ -270,7 +279,7 @@ export function useThumb(activeKey) {
         width: box.w,
         height: box.h,
         transform: `translate(${box.x}px, ${box.y}px)`,
-        transition: travel ? `transform 280ms ${TRAVEL}, width 280ms ${TRAVEL}` : "none",
+        transition: travel ? `transform ${MOVE}ms ${TRAVEL}, width ${MOVE}ms ${TRAVEL}` : "none",
       }
     : { opacity: 0 }
   return [ref, style, box, travel]

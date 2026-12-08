@@ -4,6 +4,10 @@ module.exports = {
   content: ['./src/**/*.{js,jsx}', './index.html'],
   theme: {
     extend: {
+      // One timing for every `transition-*` class: FADE and ARRIVAL in
+      // src/components/motion.js.
+      transitionDuration: { DEFAULT: "160ms" },
+      transitionTimingFunction: { DEFAULT: "cubic-bezier(0.25, 0.8, 0.25, 1)" },
       fontFamily: {
         sans: [
           "-apple-system",

@@ -11,6 +11,10 @@ import { cn } from "../lib/utils"
   The letters are the page's own typeface, drawn small and read back one cell
   per pixel: solid at the cap line, breaking into dots toward the baseline,
   with a cast copy in sparse dots behind them. Decoration: the place is in text beside it.
+
+  Like the app's ink pills, the tile is the inverse of the page: a deep ground
+  with white letters on the light theme, a pale ground with black letters on
+  the dark one.
 */
 const CELL = 1
 
@@ -76,14 +80,13 @@ export function CityCode({ code, minutes, size = 72, className }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("shrink-0 overflow-hidden rounded-[8px]", className)}
-      style={{
-        width: size,
-        height: size,
-        backgroundImage: skyGround(minutes),
-      }}
+      className={cn(
+        "shrink-0 overflow-hidden rounded-[8px] [background-image:var(--deep)] dark:[background-image:var(--pale)]",
+        className
+      )}
+      style={{ width: size, height: size, "--deep": skyGround(minutes), "--pale": skyGround(minutes, true) }}
     >
-      <canvas ref={canvasRef} className="block h-full w-full" style={{ imageRendering: "pixelated" }} />
+      <canvas ref={canvasRef} className="block h-full w-full dark:brightness-0" style={{ imageRendering: "pixelated" }} />
     </div>
   )
 }

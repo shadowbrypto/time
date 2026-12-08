@@ -31,8 +31,11 @@ function skyAt(minutes) {
 
 // A CSS background for that minute: the hour's colour, deepened toward navy
 // and darker at the foot, so white text and white dots read on it at any hour.
-export function skyGround(minutes) {
+// `pale` is its inverse: the same colour washed toward white, for dark ink.
+export function skyGround(minutes, pale) {
   const sky = skyAt(((minutes % 1440) + 1440) % 1440)
   const base = `color-mix(in oklab, ${sky.top} 72%, ${sky.bottom})`
-  return `linear-gradient(color-mix(in oklab, ${base} 80%, #081428), color-mix(in oklab, ${base} 38%, #081428))`
+  return pale
+    ? `linear-gradient(color-mix(in oklab, ${base} 22%, #fff), color-mix(in oklab, ${base} 46%, #fff))`
+    : `linear-gradient(color-mix(in oklab, ${base} 80%, #081428), color-mix(in oklab, ${base} 38%, #081428))`
 }

@@ -76,7 +76,7 @@ function Variants({ handle, status }) {
     <span className="grid min-w-0 text-left">
       <span
         translate="no"
-        className="col-start-1 row-start-1 truncate transition-opacity duration-150"
+        className="col-start-1 row-start-1 truncate transition-opacity"
         style={{ opacity: status === "idle" ? 1 : 0 }}
       >
         {handle}
@@ -85,7 +85,7 @@ function Variants({ handle, status }) {
         <span
           key={id}
           aria-hidden="true"
-          className="col-start-1 row-start-1 truncate transition-opacity duration-150"
+          className="col-start-1 row-start-1 truncate transition-opacity"
           style={{ opacity: status === id ? 1 : 0 }}
         >
           {text}

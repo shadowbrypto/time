@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 import { cn } from "../lib/utils"
-import { ARRIVAL, usePresence } from "./motion"
+import { ARRIVAL, EXIT, FADE, usePresence } from "./motion"
 
 // A pop-up menu in place of the native <select>, so the closed control and
 // the open list both match the rest of the page. Keyboard: arrows, Home, End,
@@ -196,8 +196,8 @@ export function TimeSelect({ label, value, options, placeholder, disabled = fals
             opacity: shown ? 1 : 0,
             transform: shown ? "none" : `translateY(${fit.up ? 4 : -4}px) scale(0.98)`,
             transition: shown
-              ? `opacity 160ms ${ARRIVAL}, transform 200ms ${ARRIVAL}`
-              : "opacity 120ms linear, transform 140ms linear",
+              ? `opacity ${FADE}ms ${ARRIVAL}, transform ${FADE}ms ${ARRIVAL}`
+              : `opacity ${EXIT}ms linear, transform ${EXIT}ms linear`,
             pointerEvents: open ? undefined : "none",
           }}
         >

@@ -7,7 +7,7 @@ import { useViewerPlace } from "../lib/viewer-place"
 import { CityCode } from "./city-code"
 import { SideArt } from "./side-art"
 import { Glyph, utilityIcon } from "./icons"
-import { useThumb } from "./motion"
+import { MOVE, TRAVEL, useThumb } from "./motion"
 import { useTheme } from "./theme-provider"
 
 const menuItems = [
@@ -27,11 +27,10 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "
 
 // Width moves on the travel curve; labels fade out before the edge reaches
 // them and fade back once it has passed, so the moving edge never cuts text.
-const TRAVEL = "cubic-bezier(0.45, 0, 0.1, 1)"
 const label = (collapsed) =>
   cn(
     "whitespace-nowrap transition-opacity",
-    collapsed ? "pointer-events-none opacity-0 duration-100" : "opacity-100 delay-150 duration-200"
+    collapsed ? "pointer-events-none opacity-0" : "opacity-100 delay-150"
   )
 
 const readCollapsed = () => {
@@ -53,7 +52,7 @@ function AppearanceGlyph({ theme, size = 16 }) {
           {...utilityIcon}
           size={size}
           fill="currentColor"
-          className="col-start-1 row-start-1 transition-[opacity,transform] duration-200"
+          className="col-start-1 row-start-1 transition-[opacity,transform]"
           style={{
             opacity: item.id === theme ? 1 : 0,
             transform: item.id === theme ? "none" : "scale(0.6) rotate(-45deg)",
@@ -83,16 +82,17 @@ const trimmed = "[text-box:trim-both_cap_alphabetic]"
 // 4px of room underneath and take it back with a margin so nothing moves.
 const trimmedClip = `${trimmed} supports-[text-box:trim-both_cap_alphabetic]:-mb-1 supports-[text-box:trim-both_cap_alphabetic]:pb-1`
 
-const row = "flex h-11 w-full items-center rounded-full text-[15px] font-medium transition-colors duration-150"
+const row = "flex h-11 w-full items-center rounded-full text-[15px] font-medium transition-colors"
 
 // Hover is a whisper, selection is a statement. A hovered row only warms its
 // text to full strength over a tint a third as strong as the selected row's
-// fill, so hovering never looks like a second selection. Icon buttons get the
+// fill, so hovering never looks like a second selection, and rows stand 8px
+// apart so the tint never touches the selected pill. Icon buttons get the
 // same tint as a small disc behind the glyph instead of a grey square.
 const rowHover = "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground active:bg-foreground/[0.07] dark:hover:bg-white/[0.035] dark:active:bg-white/[0.07]"
-const iconButton = "group text-muted-foreground transition-colors duration-150 hover:text-foreground"
+const iconButton = "group text-muted-foreground transition-colors hover:text-foreground"
 const iconDisc =
-  "flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 group-hover:bg-foreground/[0.06] group-active:bg-foreground/[0.1] dark:group-hover:bg-white/[0.08] dark:group-active:bg-white/[0.13]"
+  "flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-foreground/[0.06] group-active:bg-foreground/[0.1] dark:group-hover:bg-white/[0.08] dark:group-active:bg-white/[0.13]"
 const iconCell = "flex h-11 w-11 shrink-0 items-center justify-center"
 
 // Desktop: a floating panel that narrows to icons.
@@ -137,7 +137,7 @@ export function Sidebar({ className }) {
   return (
     <aside
       className={cn("hidden h-full shrink-0 py-3 pl-3 md:block", className)}
-      style={{ width: collapsed ? 82 : 252, transition: `width 260ms ${TRAVEL}` }}
+      style={{ width: collapsed ? 82 : 252, transition: `width ${MOVE}ms ${TRAVEL}` }}
     >
       <div className="flex h-full flex-col overflow-hidden rounded-[20px] border border-tile-line bg-surface p-3">
         <div className="flex h-11 items-center">
@@ -156,7 +156,7 @@ export function Sidebar({ className }) {
                 aria-hidden="true"
                 {...utilityIcon}
                 size={18}
-                style={{ transform: collapsed ? "rotate(180deg)" : "none", transition: `transform 260ms ${TRAVEL}` }}
+                style={{ transform: collapsed ? "rotate(180deg)" : "none", transition: `transform ${MOVE}ms ${TRAVEL}` }}
               />
             </span>
           </button>
@@ -166,7 +166,7 @@ export function Sidebar({ className }) {
           </span>
         </div>
 
-        <nav aria-label="Main" className="mt-3 space-y-1">
+        <nav aria-label="Main" className="mt-3 space-y-2">
           {menuItems.map((item) => (
             <NavLink
               key={item.href}
@@ -240,7 +240,7 @@ export function Sidebar({ className }) {
               aria-hidden={collapsed ? undefined : true}
               className={cn(
                 "absolute bottom-3 left-0 w-11 text-center transition-opacity",
-                collapsed ? "opacity-100 delay-150 duration-200" : "pointer-events-none opacity-0 duration-100"
+                collapsed ? "opacity-100 delay-150" : "pointer-events-none opacity-0"
               )}
             >
               {/* Collapsed: the city in short, then the time. */}
@@ -287,7 +287,7 @@ export function Sidebar({ className }) {
                     data-tip={item.label}
                     onClick={() => setTheme(item.id)}
                     className={cn(
-                      "relative flex flex-1 items-center justify-center rounded-full transition-colors duration-200",
+                      "relative flex flex-1 items-center justify-center rounded-full transition-colors",
                       selected ? "text-background" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -307,7 +307,7 @@ export function Sidebar({ className }) {
               className={cn(
                 iconCell,
                 "group absolute left-0 top-0 rounded-full text-muted-foreground transition-[opacity,color] hover:text-foreground",
-                collapsed ? "opacity-100 delay-150 duration-200" : "pointer-events-none opacity-0 duration-100"
+                collapsed ? "opacity-100 delay-150" : "pointer-events-none opacity-0"
               )}
             >
               <span className={iconDisc}>
@@ -368,7 +368,7 @@ export function MobileBar() {
         type="button"
         aria-label={`Appearance: ${active.label}. Switch to ${next.label}`}
         onClick={() => setTheme(next.id)}
-        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-foreground/[0.06] hover:text-foreground dark:hover:bg-white/[0.08]"
+        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground active:bg-foreground/[0.1] dark:hover:bg-white/[0.08] dark:active:bg-white/[0.13]"
       >
         <AppearanceGlyph theme={active.id} size={18} />
       </button>

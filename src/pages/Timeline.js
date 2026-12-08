@@ -18,7 +18,7 @@ import { Globe, Users } from "lucide-react"
 import { Avatar } from "../components/avatar"
 import { utilityIcon } from "../components/icons"
 import { ContactHandle, PlatformBadge } from "../components/contact-handle"
-import { Swap, useThumb } from "../components/motion"
+import { MOVE, Swap, TRAVEL, useThumb } from "../components/motion"
 import { Place, RoleTag } from "../components/meta-line"
 import { PresenceSummary } from "../components/presence"
 import { TeammateTile } from "../components/teammate-tile"
@@ -51,7 +51,6 @@ const views = [
   { id: "time", label: "By time zone", short: "Time zones", icon: Globe },
 ]
 
-const TRAVEL = "cubic-bezier(0.45, 0, 0.1, 1)"
 const pillOption = "flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"
 
 function PillLabel({ view, count }) {
@@ -98,7 +97,7 @@ function ViewSwitch({ value, onChange, counts }) {
           className="pointer-events-none absolute inset-0 flex p-[3px] text-background"
           style={{
             clipPath: `inset(${thumbBox.y}px ${thumbBox.groupW - thumbBox.x - thumbBox.w}px ${thumbBox.groupH - thumbBox.y - thumbBox.h}px ${thumbBox.x}px round 999px)`,
-            transition: thumbTravels ? `clip-path 280ms ${TRAVEL}` : "none",
+            transition: thumbTravels ? `clip-path ${MOVE}ms ${TRAVEL}` : "none",
           }}
         >
           {views.map((view) => (

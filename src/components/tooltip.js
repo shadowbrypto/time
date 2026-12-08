@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { ARRIVAL, FADE } from "./motion"
 
 // One tooltip for the whole app, in place of the browser's own `title` popup.
 //
@@ -141,7 +142,7 @@ export function TooltipLayer() {
           opacity: shown ? 1 : 0,
           transform: `translate(${anchor.translate}) translate(${shown ? "0, 0" : anchor.from}) scale(${shown ? 1 : 0.96})`,
           transition: shown
-            ? "opacity 140ms cubic-bezier(0.25, 0.8, 0.25, 1), transform 180ms cubic-bezier(0.25, 0.8, 0.25, 1)"
+            ? `opacity ${FADE}ms ${ARRIVAL}, transform ${FADE}ms ${ARRIVAL}`
             : "none",
         }}
       >

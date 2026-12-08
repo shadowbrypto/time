@@ -58,6 +58,7 @@ The look is Apple World Clock. The rules are written at the top of `src/index.cs
 - No per-role colours, no emoji as icons. Navigation uses the filled glyphs in `icons.js`; other icons come from `lucide-react` with `utilityIcon`.
 - Nested corners are concentric: outer radius = inner radius + the gap between them. Note `rounded-lg` is 12px here (`--radius`), so nested shapes use explicit values such as `rounded-[10px]` / `rounded-[7px]`.
 - Nothing pops: things that appear or resize get a transition (use the helpers in `motion.js`); `prefers-reduced-motion` is honoured globally. A theme change repaints in one frame (`theme-provider.js` turns transitions off for that one style change).
+- One motion scale, in `motion.js`: curves `TRAVEL` (moving, resizing) and `ARRIVAL` (appearing, colour); lengths `FADE` 160ms, `MOVE` 260ms, `EXIT` 120ms. Tailwind `transition-*` classes default to `FADE` and `ARRIVAL`, so do not add `duration-*` classes or new numbers.
 - Small controls keep their look but get a 24px tap target (44px on touch) with the `hit-target` class.
 - Use `data-tip` for tooltips, never `title`.
 - Lead with the verdict in plain words; say what a number is.

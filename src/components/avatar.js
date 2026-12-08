@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { cn } from "../lib/utils"
+import { ARRIVAL, FADE, MOVE, TRAVEL } from "./motion"
 
 // Photo with an initial as the fallback. `label` is only for places where the
 // name is not printed next to the photo; otherwise the image stays decorative.
@@ -42,8 +43,6 @@ export function Avatar({ teammate, size = 40, label, loading = "eager", classNam
 }
 
 export const OVERLAP = 8
-const TRAVEL = "cubic-bezier(0.45, 0, 0.1, 1)"
-const ARRIVAL = "cubic-bezier(0.25, 0.8, 0.25, 1)"
 
 // One place in the pile. A closed slot has no width, so opening it pushes its
 // neighbours aside continuously while the face fades and grows in with it.
@@ -57,7 +56,7 @@ function Slot({ open, first, size, delay, children }) {
         marginLeft: open && !first ? -OVERLAP : 0,
         opacity: open ? 1 : 0,
         transform: open ? "scale(1)" : "scale(0.6)",
-        transition: `width 280ms ${TRAVEL} ${delay}ms, margin-left 280ms ${TRAVEL} ${delay}ms, opacity 200ms ${ARRIVAL} ${delay}ms, transform 280ms ${ARRIVAL} ${delay}ms`,
+        transition: `width ${MOVE}ms ${TRAVEL} ${delay}ms, margin-left ${MOVE}ms ${TRAVEL} ${delay}ms, opacity ${FADE}ms ${ARRIVAL} ${delay}ms, transform ${FADE}ms ${ARRIVAL} ${delay}ms`,
       }}
     >
       {children}

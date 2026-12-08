@@ -23,7 +23,7 @@ import {
 import { useViewerPlace } from "../lib/viewer-place"
 import { isRangeKey, joinRuns, sameRange, stepRange } from "../lib/ranges"
 import { Avatar, Facepile } from "../components/avatar"
-import { ARRIVAL, Swap, TRAVEL, useLastValue, useListPresence, usePresence } from "../components/motion"
+import { ARRIVAL, EXIT, FADE, MOVE, Swap, TRAVEL, useLastValue, useListPresence, usePresence } from "../components/motion"
 import { TimeSelect } from "../components/time-select"
 
 const SLOTS = 48
@@ -221,8 +221,8 @@ function RowShell({ phase, children }) {
         height: open ? ROW : 0,
         opacity: open ? 1 : 0,
         transition: open
-          ? `height 220ms ${TRAVEL}, opacity 180ms ${ARRIVAL} 60ms`
-          : `opacity 100ms linear, height 220ms ${TRAVEL} 40ms`,
+          ? `height ${MOVE}ms ${TRAVEL}, opacity ${FADE}ms ${ARRIVAL} 60ms`
+          : `opacity ${EXIT}ms linear, height ${MOVE}ms ${TRAVEL} 40ms`,
       }}
     >
       {children}
@@ -573,18 +573,18 @@ function Scheduler() {
             inert={!peopleAction || undefined}
             aria-hidden={!peopleAction || undefined}
             className={cn(
-              "hit-target grid rounded-md text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity duration-200 hover:decoration-foreground",
+              "hit-target grid rounded-md text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
               !peopleAction && "opacity-0"
             )}
           >
             <span
-              className={cn("col-start-1 row-start-1 justify-self-end transition-opacity duration-200", peopleAction === "undo" && "opacity-0")}
+              className={cn("col-start-1 row-start-1 justify-self-end transition-opacity", peopleAction === "undo" && "opacity-0")}
               aria-hidden={peopleAction === "undo" || undefined}
             >
               Clear people
             </span>
             <span
-              className={cn("col-start-1 row-start-1 justify-self-end transition-opacity duration-200", peopleAction !== "undo" && "opacity-0")}
+              className={cn("col-start-1 row-start-1 justify-self-end transition-opacity", peopleAction !== "undo" && "opacity-0")}
               aria-hidden={peopleAction !== "undo" || undefined}
             >
               Undo<span className="sr-only"> clearing {cleared ? cleared.length : 0} people</span>
@@ -677,7 +677,7 @@ function Scheduler() {
               {/* Last, so it comes and goes without moving the others. */}
               <span
                 aria-hidden={windows.length === 0 || undefined}
-                className={cn("flex items-center gap-1.5 transition-opacity duration-200", windows.length === 0 && "opacity-0")}
+                className={cn("flex items-center gap-1.5 transition-opacity", windows.length === 0 && "opacity-0")}
               >
                 <span aria-hidden="true" className="h-0.5 w-[22px] text-now" style={dottedLine} />
                 <span>
@@ -717,7 +717,7 @@ function Scheduler() {
               inert={!selection || undefined}
               aria-hidden={!selection || undefined}
               className={cn(
-                "hit-target ml-auto shrink-0 rounded-md px-1 text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity duration-200 hover:decoration-foreground sm:ml-1",
+                "hit-target ml-auto shrink-0 rounded-md px-1 text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground sm:ml-1",
                 !selection && "opacity-0"
               )}
             >
@@ -801,7 +801,7 @@ function Scheduler() {
                       left: percent(item.start),
                       width: percent(item.end - item.start + 1),
                       opacity: phase === "in" ? 1 : 0,
-                      transition: `opacity 200ms ${ARRIVAL}`,
+                      transition: `opacity ${FADE}ms ${ARRIVAL}`,
                     }}
                   />
                 ))}
@@ -823,7 +823,7 @@ function Scheduler() {
                 onClick={handleClick}
                 onKeyDown={handleTrackKeyDown}
                 className={cn(
-                  "relative cursor-crosshair touch-manipulation select-none rounded-[14px] transition-[margin] duration-200",
+                  "relative cursor-crosshair touch-manipulation select-none rounded-[14px] transition-[margin]",
                   selection && "mb-9"
                 )}
               >
@@ -852,7 +852,7 @@ function Scheduler() {
                       bottom: 4,
                       left: percent(selection.start),
                       width: percent(selection.end - selection.start + 1),
-                      transition: dragging ? "none" : `left 220ms ${TRAVEL}, width 220ms ${TRAVEL}`,
+                      transition: dragging ? "none" : `left ${MOVE}ms ${TRAVEL}, width ${MOVE}ms ${TRAVEL}`,
                     }}
                   >
                     <SelectionGlow />
@@ -904,8 +904,8 @@ function Scheduler() {
             opacity: footerShown ? 1 : 0,
             transform: footerShown ? "none" : "translateY(8px)",
             transition: footerShown
-              ? `opacity 200ms ${ARRIVAL}, transform 240ms ${ARRIVAL}`
-              : `opacity 160ms linear, transform 200ms ${TRAVEL}`,
+              ? `opacity ${FADE}ms ${ARRIVAL}, transform ${FADE}ms ${ARRIVAL}`
+              : `opacity ${EXIT}ms linear, transform ${MOVE}ms ${TRAVEL}`,
           }}
         >
           <div className="flex min-w-0 items-center gap-3">
@@ -927,7 +927,7 @@ function Scheduler() {
               style={{
                 opacity: messageShown ? 1 : 0,
                 transform: messageShown ? "none" : "translateY(3px)",
-                transition: `opacity 180ms ${ARRIVAL}, transform 220ms ${ARRIVAL}`,
+                transition: `opacity ${FADE}ms ${ARRIVAL}, transform ${FADE}ms ${ARRIVAL}`,
               }}
             >
               {messageMounted && message === "copied" && "Copied. Paste it into your invite."}
