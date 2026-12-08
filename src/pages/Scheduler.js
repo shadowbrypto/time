@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Check, Copy, Moon } from "lucide-react"
 import { teammates } from "../data/teammates"
+import { smoothstep, threshold } from "../lib/dither"
 import { cn } from "../lib/utils"
 import {
   describeDayShift,
@@ -98,8 +99,66 @@ function cellSurface(surface) {
     : { backgroundColor: `color-mix(in oklab, ${DAY_TONE} 90%, ${NIGHT_TONE})`, ...dots(`color-mix(in oklab, ${DAY_TONE} 50%, ${NIGHT_TONE})`) }
 }
 
+// The legend's marks, in the same 2px dots: an hour of each surface, and
+// lines as a row or a column of dots in the text colour of their span.
+// The picked time's glow: inside its solid frame, dots of the picked colour
+// gather at the edges and thin out to nothing a few cells in, the way the
+// maps' spotlights do. An ordered dither on a small canvas, 2px a cell.
+const GLOW_CELL = 2
+const GLOW_REACH = 4
+function SelectionGlow() {
+  const canvasRef = useRef(null)
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || /jsdom/.test(navigator.userAgent)) return undefined
+    const paint = () => {
+      const cols = Math.max(1, Math.round(canvas.clientWidth / GLOW_CELL))
+      const rows = Math.max(1, Math.round(canvas.clientHeight / GLOW_CELL))
+      canvas.width = cols
+      canvas.height = rows
+      const context = canvas.getContext("2d")
+      const [red, green, blue] = (getComputedStyle(canvas).color.match(/[\d.]+/g) || [255, 79, 26]).map(Number)
+      const image = context.createImageData(cols, rows)
+      for (let y = 0; y < rows; y += 1) {
+        for (let x = 0; x < cols; x += 1) {
+          const inward = Math.min(x, cols - 1 - x, y, rows - 1 - y)
+          const density = 0.3 * (1 - smoothstep(0, GLOW_REACH, inward))
+          if (density <= threshold(x, y)) continue
+          const at = (y * cols + x) * 4
+          image.data[at] = red
+          image.data[at + 1] = green
+          image.data[at + 2] = blue
+          image.data[at + 3] = 200
+        }
+      }
+      context.putImageData(image, 0, 0)
+    }
+    paint()
+    const resize = new ResizeObserver(paint)
+    resize.observe(canvas)
+    const theme = new MutationObserver(paint)
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    return () => {
+      resize.disconnect()
+      theme.disconnect()
+    }
+  }, [])
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full rounded-[12px] text-now"
+      style={{ imageRendering: "pixelated" }}
+    />
+  )
+}
+
+const legendHours = [0, 5, 7, 12]
+const dottedLine = { backgroundImage: "linear-gradient(90deg, currentColor 50%, transparent 0)", backgroundSize: "4px 100%" }
+const dottedColumn = { backgroundImage: "linear-gradient(currentColor 50%, transparent 0)", backgroundSize: "100% 4px" }
+
 // One person's day. Each cell is shaded by the time of day it is for them
-// (the same night-to-day surfaces as the Timeline), and a green line runs
+// (the same night-to-day surfaces as the Timeline), and a green line of dots runs
 // under their working hours. Hours are only printed where the working day
 // starts and ends; the picked time is named by its own tag and by each row's
 // label, so the cells under it stay clean. Hour lines are drawn inside the
@@ -141,8 +200,8 @@ const TrackRow = memo(function TrackRow({ participant }) {
           <span
             key={run.start}
             aria-hidden="true"
-            className="absolute bottom-0 h-[3px] bg-positive"
-            style={{ left: percent(run.start), width: percent(run.end - run.start + 1) }}
+            className="absolute bottom-0 h-0.5 text-positive"
+            style={{ ...dottedLine, left: percent(run.start), width: percent(run.end - run.start + 1) }}
           />
         ))}
       </div>
@@ -306,15 +365,15 @@ function Scheduler() {
     if (windows[0].missing.length === 0) {
       const whole = isWholeDay(windows[0].start * SLOT_MINUTES, (windows[0].end + 1) * SLOT_MINUTES)
       headline = whole ? "Everyone overlaps all day" : `Everyone overlaps from ${windowRange(windows[0])}`
-      detail = `That’s in ${place} time, marked in orange above the grid. Drag inside it to choose a slot.`
+      detail = `That’s in ${place} time, marked above the grid. Drag inside it to choose a slot.`
       picks = picks.slice(0, 1)
     } else {
       // Name the trade: each option, and who it costs.
       headline = windows.map((item) => `${windowRange(item)} misses ${whoIsMissing(item.missing)}`).join(". ")
       detail =
         windows.length === 1
-          ? `No time suits all ${participants.length} of you. This is the closest, marked in orange above the grid.`
-          : `No time suits all ${participants.length} of you. Both options are marked in orange above the grid.`
+          ? `No time suits all ${participants.length} of you. This is the closest, marked above the grid.`
+          : `No time suits all ${participants.length} of you. Both options are marked above the grid.`
     }
   } else if (invited.length > 0) {
     headline = "Nobody’s working hours line up"
@@ -471,16 +530,21 @@ function Scheduler() {
 
   return (
     <div className="space-y-8">
-      <header aria-live="polite">
-        <h1 tabIndex={-1} className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[34px]">
-          {headline}
-        </h1>
-        <p className="mt-1.5 max-w-[68ch] text-muted-foreground">{detail}</p>
+      {/* On a wide screen the suggested times sit at the top right, level with
+          the headline, so the page below starts sooner; on a narrower one they
+          follow the headline. */}
+      <header aria-live="polite" className="lg:flex lg:items-start lg:justify-between lg:gap-8">
+        <div className="min-w-0">
+          <h1 tabIndex={-1} className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[34px]">
+            {headline}
+          </h1>
+          <p className="mt-1.5 max-w-[68ch] text-muted-foreground">{detail}</p>
+        </div>
         {/* The row is always there, so the page below never jumps when the
             buttons come and go; they fade in and out inside it. */}
-        <Swap id={picksKey} className="mt-4 min-h-10">
+        <Swap id={picksKey} className="mt-4 min-h-10 lg:mt-0 lg:shrink-0">
           {picks.length > 0 && (
-            <div className={cn("gap-2 sm:flex sm:flex-wrap", picks.length > 1 ? "grid grid-cols-2" : "flex")}>
+            <div className={cn("gap-2 sm:flex sm:flex-wrap lg:max-w-[420px] lg:justify-end", picks.length > 1 ? "grid grid-cols-2" : "flex")}>
               {picks.map((item) => (
                 <button
                   key={item.start}
@@ -551,12 +615,12 @@ function Scheduler() {
                 <span
                   className={cn(
                     "relative flex rounded-full",
-                    // Phone: the orange ring goes round the face itself.
+                    // Phone: the vermilion ring goes round the face itself.
                     selected && "max-sm:shadow-[0_0_0_2px_hsl(var(--background)),0_0_0_4px_hsl(var(--now))]"
                   )}
                 >
                   <Avatar teammate={teammate} size={32} className="max-sm:!h-11 max-sm:!w-11" />
-                  {/* Picked: an orange tick at the corner, the face left in view. */}
+                  {/* Picked: an vermilion tick at the corner, the face left in view. */}
                   {selected && (
                     <span className="absolute -bottom-0.5 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-now text-black ring-2 ring-background sm:ring-surface">
                       <Check aria-hidden="true" size={10} strokeWidth={3.5} />
@@ -581,28 +645,33 @@ function Scheduler() {
             <h2 id="time-heading" className="text-[20px] font-semibold tracking-[-0.01em]">
               Time
             </h2>
-            {/* Swatches are drawn like the thing they explain, not like checkboxes. */}
+            {/* Swatches are the thing they explain, set in dither: the surfaces as
+                the grid draws them, the lines as rows of 2px dots in their colour. */}
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground sm:gap-x-4">
               <span className="flex items-center gap-1.5">
-                {/* Its edge is drawn inside, like the grid's rows, and stronger in
-                    the dark, where night and day are both close to the page. */}
+                {/* The grid's own four surfaces in order: night, the two dithered
+                    twilights, day. Its edge is drawn inside, like the grid's rows,
+                    and stronger in the dark, where night and day are close to the page. */}
                 <span
                   aria-hidden="true"
-                  className="h-2 w-7 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.32)]"
-                  style={{ background: "linear-gradient(90deg, hsl(var(--night)) 0 30%, hsl(var(--day)) 70% 100%)" }}
-                />
+                  className="relative flex h-2 w-8 overflow-hidden rounded-[3px] after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)] dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.32)]"
+                >
+                  {legendHours.map((hour) => (
+                    <span key={hour} className="h-full flex-1" style={cellSurface(surfaceFor(hour * 60))} />
+                  ))}
+                </span>
                 <span>
                   Night to day<span className="hidden sm:inline">, their time</span>
                 </span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-[3px] w-5 rounded-full bg-positive" />
+                <span aria-hidden="true" className="h-0.5 w-[22px] text-positive" style={dottedLine} />
                 <span>
                   Working<span className="hidden sm:inline"> hours</span>
                 </span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-3 w-0.5 rounded-full bg-now" />
+                <span aria-hidden="true" className="h-[14px] w-0.5 text-now" style={dottedColumn} />
                 Now
               </span>
               {/* Last, so it comes and goes without moving the others. */}
@@ -610,7 +679,7 @@ function Scheduler() {
                 aria-hidden={windows.length === 0 || undefined}
                 className={cn("flex items-center gap-1.5 transition-opacity duration-200", windows.length === 0 && "opacity-0")}
               >
-                <span aria-hidden="true" className="h-[3px] w-5 rounded-full bg-now" />
+                <span aria-hidden="true" className="h-0.5 w-[22px] text-now" style={dottedLine} />
                 <span>
                   Best<span className="hidden sm:inline"> overlap</span>
                 </span>
@@ -769,7 +838,7 @@ function Scheduler() {
                 ))}
 
                 {/*
-                  The picked time. A solid orange frame around the rows, no wash
+                  The picked time. A solid vermilion frame around the rows, no wash
                   over them: the cells keep their own colours and the frame says
                   "this part". The rows are 10px round and the frame stands 4px
                   off them, so it is 14px round. A grip on each side resizes it,
@@ -777,7 +846,7 @@ function Scheduler() {
                 */}
                 {selection && (
                   <div
-                    className="pointer-events-none absolute z-10 rounded-[14px] border-2 border-now"
+                    className="pointer-events-none absolute z-10 rounded-[14px] border-[1.5px] border-now"
                     style={{
                       top: 4,
                       bottom: 4,
@@ -786,6 +855,7 @@ function Scheduler() {
                       transition: dragging ? "none" : `left 220ms ${TRAVEL}, width 220ms ${TRAVEL}`,
                     }}
                   >
+                    <SelectionGlow />
                     {["start", "end"].map((edge) => (
                       <span
                         key={edge}

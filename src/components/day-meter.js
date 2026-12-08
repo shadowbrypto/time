@@ -8,7 +8,7 @@ import { formatHourRange, isWorkingAt, mod, toMinutes } from "../lib/time"
   Where someone is in their own day, as a ruler under their card.
 
   The ruler is their whole 24 hours as a strip of dither (DitherStrip), with
-  one orange column for now, and the line underneath says it in words. It is
+  one vermilion column for now, and the line underneath says it in words. It is
   drawn in the card's own text colour, so it sits on light, dusk and night
   cards alike.
 */
@@ -39,7 +39,7 @@ export function readDay(teammate, minutes) {
 // The day as one strip of ordered dither, 2px cells, in the card's own text
 // colour. Off hours are a dotted baseline. The working day fills up: the part
 // already spent thickens from a few dots at its start to dense at now, and
-// what is still ahead is solid. "Now" is one orange column in the same grid.
+// what is still ahead is solid. "Now" is one vermilion column in the same grid.
 const CELL = 2
 const STRIP_ROWS = 5
 
@@ -93,17 +93,17 @@ function DitherStrip({ day, minutes }) {
         image.data[cell + 3] = Math.round(alpha * 255)
       }
     }
-    // Now: one orange column in the grid, a clear cell either side of it.
+    // Now: one vermilion column in the grid, a clear cell either side of it.
     const nowCol = Math.min(cols - 1, Math.floor((mod(minutes, DAY) / DAY) * cols))
-    const orange = getComputedStyle(nowRef.current).backgroundColor.match(/[\d.]+/g).map(Number)
+    const vermilion = getComputedStyle(nowRef.current).backgroundColor.match(/[\d.]+/g).map(Number)
     for (let y = 0; y < STRIP_ROWS; y += 1) {
       ;[-1, 0, 1].forEach((dx) => {
         const x = nowCol + dx
         if (x < 0 || x >= cols) return
         const cell = (y * cols + x) * 4
-        image.data[cell] = orange[0]
-        image.data[cell + 1] = orange[1]
-        image.data[cell + 2] = orange[2]
+        image.data[cell] = vermilion[0]
+        image.data[cell + 1] = vermilion[1]
+        image.data[cell + 2] = vermilion[2]
         image.data[cell + 3] = dx === 0 ? 255 : 0
       })
     }
@@ -113,7 +113,7 @@ function DitherStrip({ day, minutes }) {
   return (
     <div className="relative flex h-4 items-center">
       <canvas ref={canvasRef} className="block h-2.5 w-full" style={{ imageRendering: "pixelated" }} />
-      {/* Only read for its colour, the app's "now" orange. */}
+      {/* Only read for its colour, the app's "now" vermilion. */}
       <span ref={nowRef} className="hidden bg-now" />
     </div>
   )

@@ -5,7 +5,7 @@
 /*
   Look: Apple World Clock.
   A surface's lightness is the local time of day there (night, dawn or dusk,
-  day), on tiles, on the Scheduler's tracks and on the map alike. Orange is
+  day), on tiles, on the Scheduler's tracks and on the map alike. Vermilion is
   reserved for "now" and for what you have picked. Green only ever means
   "in working hours"; a moon marks someone who is off.
 */
@@ -20,7 +20,7 @@
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
-    --primary: 35 100% 50%;
+    --primary: 14 100% 55%;
     --primary-foreground: 0 0% 0%;
     --secondary: 240 11% 91%;
     --secondary-foreground: 0 0% 0%;
@@ -35,8 +35,8 @@
     --ring: 0 0% 0%;
     --radius: 0.75rem;
 
-    --now: 35 100% 50%;
-    --now-text: 27 100% 33%;
+    --now: 14 100% 55%;
+    --now-text: 14 92% 40%;
     --positive: 135 59% 45%;
     --positive-text: 138 59% 28%;
 
@@ -61,7 +61,7 @@
     --card-foreground: 0 0% 100%;
     --popover: 240 2% 18%;
     --popover-foreground: 0 0% 100%;
-    --primary: 36 100% 52%;
+    --primary: 14 100% 58%;
     --primary-foreground: 0 0% 0%;
     --secondary: 240 2% 18%;
     --secondary-foreground: 0 0% 100%;
@@ -75,8 +75,8 @@
     --input: 240 2% 23%;
     --ring: 0 0% 100%;
 
-    --now: 36 100% 52%;
-    --now-text: 36 100% 60%;
+    --now: 14 100% 58%;
+    --now-text: 14 100% 66%;
     --positive: 135 64% 50%;
     --positive-text: 135 64% 56%;
 

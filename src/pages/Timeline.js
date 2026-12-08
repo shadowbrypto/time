@@ -237,16 +237,20 @@ function Timeline() {
         <PresenceSummary working={working} off={[]} />
       </header>
 
-      {/* The switch belongs to the headline above it: 24px, not the 32px between sections. */}
-      <section aria-labelledby="teammates-heading" className="!mt-6 space-y-4">
-        <h2 id="teammates-heading" className="sr-only">
-          Teammates
-        </h2>
-        <ViewSwitch
-          value={view}
-          onChange={setView}
-          counts={{ role: new Set(people.map((person) => person.teammate.role)).size, time: groups.length }}
-        />
+      <section aria-labelledby="teammates-heading" className="space-y-4">
+        {/* A titled row, as "People" and "Time" are on the Scheduler and "Team
+            map" is below: the title on the left, how it is arranged on the right. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          {/* On a phone the two do not fit on one line, so the title is only read out there. */}
+          <h2 id="teammates-heading" className="text-[20px] font-semibold tracking-[-0.01em] max-sm:sr-only">
+            Teammates
+          </h2>
+          <ViewSwitch
+            value={view}
+            onChange={setView}
+            counts={{ role: new Set(people.map((person) => person.teammate.role)).size, time: groups.length }}
+          />
+        </div>
 
         <Swap id={view} easeHeight>
           {view === "role" ? (

@@ -30,7 +30,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/theme-provider.js` — light / dark / system; `public/theme-init.js` applies it before first paint
 - `src/components/teammate-tile.js` — one teammate card
 - `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
-- `src/components/day-meter.js` — the card's day ruler (a strip of dither that fills up through the working day, one orange column for now) and the status line under it
+- `src/components/day-meter.js` — the card's day ruler (a strip of dither that fills up through the working day, one vermilion column for now) and the status line under it
 - `src/components/contact-handle.js` — `ContactHandle`, `PlatformBadge` (Telegram, Slack, X)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
 - `src/components/presence.js` — the "N working" pill
@@ -54,7 +54,7 @@ The look is Apple World Clock. The rules are written at the top of `src/index.cs
 
 - System font; times in large, light, tabular numerals. No monospace.
 - A surface's lightness is the local time of day there (night, dawn or dusk, day).
-- Orange (`now`) only for the current time and what the user has picked. Green (`positive`) only for "in working hours". A moon marks someone who is off.
+- Vermilion (`now`) only for the current time and what the user has picked. Green (`positive`) only for "in working hours". A moon marks someone who is off.
 - No per-role colours, no emoji as icons. Navigation uses the filled glyphs in `icons.js`; other icons come from `lucide-react` with `utilityIcon`.
 - Nested corners are concentric: outer radius = inner radius + the gap between them. Note `rounded-lg` is 12px here (`--radius`), so nested shapes use explicit values such as `rounded-[10px]` / `rounded-[7px]`.
 - Nothing pops: things that appear or resize get a transition (use the helpers in `motion.js`); `prefers-reduced-motion` is honoured globally. A theme change repaints in one frame (`theme-provider.js` turns transitions off for that one style change).

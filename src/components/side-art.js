@@ -8,7 +8,7 @@ import { places, useShapes } from "./WorldMap"
   dither as the maps and in the theme's own ink. It is still: the half that
   shows is your side of the world, lit from the upper left, with soft coasts
   and a haze of dots for a rim. The place you are in is one square cell in
-  the "now" orange. Decoration only.
+  the "now" vermilion. Decoration only.
 */
 // Finer cells than the flat maps (1.5px), so coasts read at this size.
 const SIZE = 216
@@ -94,7 +94,7 @@ function paintGlobe(context, land, { facing, tilt, here, light: sun, ink, mark }
     }
   }
 
-  // Your own place: one square cell in the app's "now" orange, set on the
+  // Your own place: one square cell in the app's "now" vermilion, set on the
   // grid, with a clear cell around it. It dims as it nears the rim and is
   // gone on the far side.
   if (here) {
