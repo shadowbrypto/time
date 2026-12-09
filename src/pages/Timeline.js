@@ -235,7 +235,7 @@ function Timeline() {
             tabIndex={-1}
             aria-live="polite"
             aria-atomic="true"
-            className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[34px]"
+            className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] outline-none sm:text-[34px]"
           >
             {/* "N others" opens onto the people it stands for. */}
             {others.length === 0

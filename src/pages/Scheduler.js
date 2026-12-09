@@ -550,7 +550,7 @@ function Scheduler() {
       <EaseHeight>
       <header ref={headerRef} aria-live="polite" className="lg:flex lg:items-start lg:justify-between lg:gap-8">
         <div className="min-w-0">
-          <h1 tabIndex={-1} className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[34px]">
+          <h1 tabIndex={-1} className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] outline-none sm:text-[34px]">
             {headline}
           </h1>
           <p className="mt-1.5 max-w-[68ch] text-muted-foreground">{detail}</p>

@@ -5,7 +5,10 @@ import { MobileBar, PhoneClock, Sidebar, TabBar } from "./sidebar"
 import { TooltipLayer } from "./tooltip"
 
 // After moving to another page, start the reader (and the keyboard) at its
-// headline, as a full page load would. Not on first load, and not when only
+// headline, as a full page load would. The headline is only a place to start
+// from, never a control, so it draws no focus ring (`outline-none` on each
+// page's h1): otherwise a box appears round it after changing page with the
+// keyboard, or on coming back to the browser tab. Not on first load, and not when only
 // the query string changes (the Scheduler keeps its plan there).
 function useFocusHeadingOnNavigate() {
   const { pathname } = useLocation()
