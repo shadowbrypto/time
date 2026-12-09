@@ -26,6 +26,7 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/App.js` — routes inside `ThemeProvider` and `Layout`
 - `src/components/layout.js` — page shell: sidebar (desktop), top bar and tab bar (phone), global tooltip layer
 - `src/components/sidebar.js` — `Sidebar`, `TabBar`, `MobileBar`, `PhoneClock` (the "Your time" card that closes each page on a phone)
+- `src/components/bar-info.js` — the middle of the phone's sticky top bar: a page hands it its key fact with `BarInfo` ("7 working", the picked time), shown once the page's own header has scrolled away
 - `src/components/city-code.js` — the viewer's city as a short code in dither, beside the sidebar clock
 - `src/components/side-art.js` — the half globe behind the sidebar clock: it turns slowly, the viewer's city marked on it
 - `src/lib/globe.js` — the globe's frame maths and shader; `globe-webgl.js` draws it, `globe-canvas.js` is the fallback without WebGL

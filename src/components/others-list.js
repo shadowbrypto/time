@@ -51,28 +51,37 @@ function arcFor(widths, wordWidth, widest) {
   return { rx, ry }
 }
 
+// The half circle hangs under the words, centred on them; near the side of
+// a narrow screen it slides over to stay whole.
+function under(widths, word, room) {
+  const centre = word.left + word.width / 2
+  const widest = Math.max(24, room / 2 - EDGE - Math.max(...widths))
+  const { rx, ry } = arcFor(widths, word.width, widest)
+  const boxes = boxesOn(widths, rx, ry)
+  const left = Math.min(...boxes.map((box) => box.left))
+  const right = Math.max(...boxes.map((box) => box.right))
+  const shift = Math.max(EDGE - (centre + left), Math.min(0, room - EDGE - (centre + right)))
+  return {
+    left: word.width / 2 + shift,
+    top: word.height + GAP + LABEL / 2,
+    places: angles(widths.length).map((angle) => ({ x: rx * Math.cos(angle), y: ry * Math.sin(angle), share: leftShare(angle) })),
+  }
+}
+
 export function OthersList({ people, children }) {
   const [open, setOpen] = useState(false)
   const [mounted, shown] = usePresence(open, EXIT)
-  const [arc, setArc] = useState({ rx: 64, ry: 64, shift: 0 })
+  const [fan, setFan] = useState({ left: 0, top: 0, places: [] })
   const rootRef = useRef(null)
   const fanRef = useRef(null)
 
-  // The arc is sized to the words and the names, and near the side of a
-  // narrow screen it slides over to stay whole.
+  // The fan is sized to the words, the names and the screen each time it opens.
   useLayoutEffect(() => {
     if (!mounted || !rootRef.current || !fanRef.current) return
     const widths = Array.from(fanRef.current.children, (label) => label.offsetWidth)
     const word = rootRef.current.getBoundingClientRect()
-    const centre = word.left + word.width / 2
     const room = document.documentElement.clientWidth
-    const widest = Math.max(24, room / 2 - EDGE - Math.max(...widths))
-    const { rx, ry } = arcFor(widths, word.width, widest)
-    const boxes = boxesOn(widths, rx, ry)
-    const left = Math.min(...boxes.map((box) => box.left))
-    const right = Math.max(...boxes.map((box) => box.right))
-    const shift = Math.max(EDGE - (centre + left), Math.min(0, room - EDGE - (centre + right)))
-    setArc({ rx, ry, shift })
+    setFan(under(widths, word, room))
   }, [mounted, people])
 
   useEffect(() => {
@@ -91,8 +100,7 @@ export function OthersList({ people, children }) {
     }
   }, [open])
 
-  const { rx, ry, shift } = arc
-  // One after another from the left, the whole fan inside about 160ms.
+  // One after another in reading order, the whole fan inside about 160ms.
   const step = people.length > 1 ? Math.min(40, 160 / (people.length - 1)) : 0
 
   return (
@@ -115,18 +123,16 @@ export function OthersList({ people, children }) {
         {children}
       </button>
       {mounted && (
-        // The centre of the arc, just under the middle of the words. The
+        // The point the names fan out from, under the middle of the words. The
         // labels are read, not used, so the pointer passes through them.
         <span
           ref={fanRef}
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-full z-30 block"
-          style={{ marginTop: GAP + LABEL / 2, transform: `translateX(${shift}px)` }}
+          className="pointer-events-none absolute z-30 block"
+          style={{ left: fan.left, top: fan.top }}
         >
-          {angles(people.length).map((angle, index) => {
-            const person = people[index]
-            const x = shown ? rx * Math.cos(angle) : 0
-            const y = shown ? ry * Math.sin(angle) : 0
+          {people.map((person, index) => {
+            const place = fan.places[index] || { x: 0, y: 0, share: 0.5 }
             const delay = shown ? index * step : 0
             return (
               <span
@@ -135,7 +141,7 @@ export function OthersList({ people, children }) {
                 style={{
                   height: LABEL,
                   opacity: shown ? 1 : 0,
-                  transform: `translate(calc(${-leftShare(angle) * 100}% + ${x}px), calc(-50% + ${y}px)) scale(${shown ? 1 : 0.6})`,
+                  transform: `translate(calc(${-place.share * 100}% + ${shown ? place.x : 0}px), calc(-50% + ${shown ? place.y : 0}px)) scale(${shown ? 1 : 0.6})`,
                   transition: shown
                     ? `transform ${MOVE}ms ${TRAVEL} ${delay}ms, opacity ${FADE}ms ${ARRIVAL} ${delay}ms`
                     : `transform ${EXIT}ms ${TRAVEL}, opacity ${EXIT}ms ${ARRIVAL}`,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useSearchParams } from "react-router-dom"
 import { teammates } from "../data/teammates"
 import { cn } from "../lib/utils"
@@ -17,6 +17,7 @@ import {
 import { Globe, Users } from "lucide-react"
 import { Avatar } from "../components/avatar"
 import { utilityIcon } from "../components/icons"
+import { BarInfo } from "../components/bar-info"
 import { ContactHandle, PlatformBadge } from "../components/contact-handle"
 import { MOVE, Swap, TRAVEL, useThumb } from "../components/motion"
 import { Place, RoleTag } from "../components/meta-line"
@@ -215,11 +216,19 @@ function Timeline() {
   }, [people, now])
 
   const working = sorted.filter((person) => person.working).map((person) => person.teammate)
+  const headerRef = useRef(null)
   const { headline, detail, others = [] } = useMemo(() => verdictFor(people, now), [people, now])
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+      {/* Phone: once this block has scrolled away, the top bar keeps the count. */}
+      <BarInfo anchor={headerRef}>
+        {working.length > 0 && <span className="h-2 w-2 rounded-full bg-positive" />}
+        <span>
+          <span className="time-numerals">{working.length}</span> working
+        </span>
+      </BarInfo>
+      <header ref={headerRef} className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
         <div>
           {/* The headline changes as people start and finish, so it is announced. */}
           <h1

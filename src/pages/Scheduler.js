@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { BarInfo } from "../components/bar-info"
 import { useSearchParams } from "react-router-dom"
 import { Check, Copy, Moon } from "lucide-react"
 import { teammates } from "../data/teammates"
@@ -516,6 +517,7 @@ function Scheduler() {
   }
 
   // The footer and its message leave showing what they showed.
+  const headerRef = useRef(null)
   const showFooter = Boolean(selection) && invited.length > 0
   const [footerMounted, footerShown] = usePresence(showFooter, 220)
   const footer = useLastValue({ rangeLabel, invited }, showFooter)
@@ -530,8 +532,23 @@ function Scheduler() {
           follow the headline. */}
       {/* The headline and its sentence change length as people are picked; the
           block eases to its new height so the page below never jumps. */}
+      {/* Phone: once the headline has scrolled away, the top bar keeps what
+          the page is about: the suggested slot to press, then the picked time. */}
+      <BarInfo anchor={headerRef} interactive={!selection}>
+        {selection ? (
+          rangeLabel
+        ) : picks.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => pick(picks[0])}
+            className="time-numerals inline-flex h-8 items-center whitespace-nowrap rounded-full bg-primary px-3 text-[13px] font-semibold text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90"
+          >
+            Pick {formatMinuteRange(picks[0].start * SLOT_MINUTES, (picks[0].end + 1) * SLOT_MINUTES)}
+          </button>
+        ) : null}
+      </BarInfo>
       <EaseHeight>
-      <header aria-live="polite" className="lg:flex lg:items-start lg:justify-between lg:gap-8">
+      <header ref={headerRef} aria-live="polite" className="lg:flex lg:items-start lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <h1 tabIndex={-1} className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] sm:text-[34px]">
             {headline}

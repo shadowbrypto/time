@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { NavLink } from "react-router-dom"
 import { Monitor, Moon, PanelLeft, Sun } from "lucide-react"
 import { cn } from "../lib/utils"
@@ -7,6 +7,7 @@ import { useViewerPlace } from "../lib/viewer-place"
 import { CityCode } from "./city-code"
 import { SectionTitle } from "./section-title"
 import { SideArt } from "./side-art"
+import { BAR_HEIGHT, useBar } from "./bar-info"
 import { Glyph, utilityIcon } from "./icons"
 import { MOVE, TRAVEL, useThumb } from "./motion"
 import { useTheme } from "./theme-provider"
@@ -356,20 +357,45 @@ export function TabBar() {
 // system" can be chosen again.
 export function MobileBar() {
   const { theme, setTheme } = useTheme()
+  const { setSlot } = useBar()
   const active = themes.find((item) => item.id === theme) || themes[2]
   const next = nextOf(active.id)
+  const [scrolled, setScrolled] = useState(false)
+
+  // Once the page has moved under it, the bar draws its lower edge.
+  useEffect(() => {
+    const main = document.getElementById("main")
+    if (!main) return undefined
+    const onScroll = () => setScrolled(main.scrollTop > 4)
+    onScroll()
+    main.addEventListener("scroll", onScroll, { passive: true })
+    return () => main.removeEventListener("scroll", onScroll)
+  }, [])
 
   return (
-    <div className="mb-4 flex h-10 items-center justify-between md:hidden">
-      <span translate="no" className="text-[17px] font-semibold tracking-[-0.01em]">
-        <img src="/favicon.svg" alt="" width="22" height="22" className="mr-2 inline-block align-[-5px]" />
+    // It stays at the top of the screen while the page scrolls under it. The
+    // negative margins take it out to the screen's edges and over the page's
+    // top padding, so nothing shows beside or above it.
+    <div
+      className={cn(
+        // Three columns, the outer two equal: the middle is centred on the
+        // screen, and only gives way sideways when it is too wide for that.
+        "sticky top-0 z-40 -mx-4 -mt-3 mb-2.5 grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center border-b bg-background px-4 transition-colors sm:-mx-6 sm:px-6 md:hidden",
+        scrolled ? "border-border/60" : "border-transparent"
+      )}
+      style={{ height: BAR_HEIGHT }}
+    >
+      <span translate="no" className="flex shrink-0 items-center text-[17px] font-semibold tracking-[-0.01em]">
+        <img src="/favicon.svg" alt="" width="22" height="22" className="mr-2" />
         Teamline
       </span>
+      {/* The middle: what the page is about, handed over by its `BarInfo`. */}
+      <span ref={setSlot} className="flex h-full min-w-0 items-center justify-center px-2.5 text-[15px] font-semibold" />
       <button
         type="button"
         aria-label={`Appearance: ${active.label}. Switch to ${next.label}`}
         onClick={() => setTheme(next.id)}
-        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground active:bg-foreground/[0.1] dark:hover:bg-white/[0.08] dark:active:bg-white/[0.13]"
+        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground active:bg-foreground/[0.1] dark:hover:bg-white/[0.08] dark:active:bg-white/[0.13]"
       >
         <AppearanceGlyph theme={active.id} size={18} />
       </button>
