@@ -455,12 +455,12 @@ export function PhoneClock({ className }) {
         <SideArt coordinates={coordinates} className="pointer-events-none absolute -right-24 bottom-0 origin-bottom scale-[1.18]" />
         {city && <CityCode code={shortPlace(city)} minutes={minutes} size={86} className="relative" />}
         <div className="relative flex h-[86px] min-w-0 flex-col justify-between py-1">
-          <p className="truncate text-[16px] leading-none text-muted-foreground">{place}</p>
+          <p className="truncate text-[16px] leading-tight text-muted-foreground">{place}</p>
           <p className="flex items-baseline gap-1 leading-none">
             <span className="time-numerals text-[32px] font-light tracking-[-0.02em]">{digits}</span>
             {period && <span className="text-[12px] font-medium">{period}</span>}
           </p>
-          <p className="truncate text-[16px] leading-none text-muted-foreground">{dateFormat.format(now)}</p>
+          <p className="truncate text-[16px] leading-tight text-muted-foreground">{dateFormat.format(now)}</p>
         </div>
       </div>
     </section>
