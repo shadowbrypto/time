@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { teammates } from "../data/teammates"
 import { cn } from "../lib/utils"
@@ -18,10 +18,10 @@ import { Globe, Users } from "lucide-react"
 import { Avatar } from "../components/avatar"
 import { utilityIcon } from "../components/icons"
 import { BarInfo } from "../components/bar-info"
-import { ContactHandle, PlatformBadge } from "../components/contact-handle"
+import { ContactHandle } from "../components/contact-handle"
 import { MOVE, Swap, TRAVEL, useThumb } from "../components/motion"
 import { Place, RoleTag } from "../components/meta-line"
-import { OthersList } from "../components/others-list"
+import { OthersWord, othersLine } from "../components/others-list"
 import { PresenceSummary } from "../components/presence"
 import { TeammateTile } from "../components/teammate-tile"
 import { SectionTitle } from "../components/section-title"
@@ -53,7 +53,7 @@ const views = [
   { id: "time", label: "By time zone", short: "Time zones", icon: Globe },
 ]
 
-const pillOption = "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium"
+const pillOption = "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12px] font-medium"
 
 function PillLabel({ view, count }) {
   const Mark = view.icon
@@ -218,6 +218,9 @@ function Timeline() {
   const working = sorted.filter((person) => person.working).map((person) => person.teammate)
   const headerRef = useRef(null)
   const { headline, detail, others = [] } = useMemo(() => verdictFor(people, now), [people, now])
+  // Whether "N others" is being asked about; only while there are others to name.
+  const [asking, setAsking] = useState(false)
+  const naming = asking && others.length > 0
 
   return (
     <div className="space-y-8">
@@ -235,16 +238,26 @@ function Timeline() {
             tabIndex={-1}
             aria-live="polite"
             aria-atomic="true"
-            className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] outline-none sm:text-[34px]"
+            className="text-[32px] font-medium leading-[1.15] tracking-[-0.022em] outline-none"
           >
             {/* "N others" opens onto the people it stands for. */}
             {others.length === 0
               ? headline
               : headline.split(/(\d+ others)/).map((part, index) =>
-                  index === 1 ? <OthersList key="others" people={others}>{part}</OthersList> : part
+                  index === 1 ? (
+                    <OthersWord key="others" people={others} open={naming} onOpenChange={setAsking}>
+                      {part}
+                    </OthersWord>
+                  ) : (
+                    part
+                  )
                 )}
           </h1>
-          <p className="mt-2 text-muted-foreground">{detail}</p>
+          {/* The line under the headline says what comes next; asked "who?",
+              it gives way to the names (the words above already read them out). */}
+          <Swap id={naming ? "names" : "detail"} easeHeight className="mt-2">
+            {naming ? <p aria-hidden="true">{othersLine(others)}</p> : <p className="text-muted-foreground">{detail}</p>}
+          </Swap>
         </div>
         <PresenceSummary working={working} off={[]} />
       </header>
@@ -296,12 +309,12 @@ function Timeline() {
                     />
                     <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 pb-3">
                       <div className="min-w-0">
-                        <h3 className="truncate text-[15px] font-semibold leading-tight">{group.name}</h3>
-                        <p className="time-numerals mt-0.5 truncate text-[13px] leading-tight text-white/75">{group.detail}</p>
+                        <h3 className="truncate text-[16px] font-medium leading-tight">{group.name}</h3>
+                        <p className="time-numerals mt-0.5 truncate text-[12px] leading-tight text-white/75">{group.detail}</p>
                       </div>
                       <p className="flex shrink-0 items-baseline gap-1 leading-none">
-                        <span className="time-numerals text-[30px] font-light tracking-[-0.02em]">{group.clock.digits}</span>
-                        {group.clock.period && <span className="text-[13px] font-medium">{group.clock.period}</span>}
+                        <span className="time-numerals text-[32px] font-light tracking-[-0.02em]">{group.clock.digits}</span>
+                        {group.clock.period && <span className="text-[12px] font-medium">{group.clock.period}</span>}
                         <span className="sr-only">{group.working ? ", in working hours" : ", off hours"}</span>
                       </p>
                     </div>
@@ -316,18 +329,15 @@ function Timeline() {
                       >
                         {/* Photo, name and handle are set exactly as on a
                             teammate card, so the two views match. */}
-                        <span className="relative flex shrink-0">
-                          <Avatar teammate={teammate} size={40} />
-                          <PlatformBadge teammate={teammate} size={18} className="absolute -bottom-1 -right-1" />
-                        </span>
+                        <Avatar teammate={teammate} size={40} />
                         <div className="min-w-0 flex-1">
-                          <h4 translate="no" className="truncate text-[15px] font-semibold leading-tight">
+                          <h4 translate="no" className="truncate text-[16px] font-medium leading-tight">
                             {teammate.name}
                           </h4>
                           <ContactHandle teammate={teammate} className="mt-0.5 text-muted-foreground" />
                         </div>
                         <div className="flex min-w-0 shrink-0 flex-col items-end gap-1.5">
-                          <Place place={teammate.timezoneDisplay} className="text-[13px] leading-tight text-muted-foreground" />
+                          <Place place={teammate.timezoneDisplay} className="text-[12px] leading-tight text-muted-foreground" />
                           <RoleTag role={teammate.role} className="text-muted-foreground" />
                         </div>
                       </li>

@@ -25,8 +25,13 @@ const readStored = (key, fallback) => {
   }
 }
 
-// Matches --background in index.css so the browser chrome blends with the page.
-const themeColors = { light: "#eeeef2", dark: "#000000" }
+// Matches --background in index.css so the browser chrome blends with the page:
+// the petrol themes for the Light and Dark choices, the neutral one for System.
+const themeColors = {
+  light: { light: "#e1edef", dark: "#060d11" },
+  system: { light: "#eeeef2", dark: "#000000" },
+}
+themeColors.dark = themeColors.light
 
 const resolve = (theme, systemDark) => (theme === "system" ? (systemDark ? "dark" : "light") : theme)
 
@@ -35,15 +40,18 @@ const resolve = (theme, systemDark) => (theme === "system" ? (systemDark ? "dark
 // its new colour in the same frame. Transitions come back straight after, so
 // whatever moves because of the change (a thumb sliding to the new choice)
 // still moves.
-function applyTheme(resolved) {
+// `choice` is what was picked (light, dark or system) and goes on <html> as
+// data-theme: Light and Dark are the petrol themes, System keeps the neutral one.
+function applyTheme(resolved, choice) {
   const root = window.document.documentElement
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute("content", themeColors[resolved])
+  if (meta) meta.setAttribute("content", (themeColors[choice] || themeColors.system)[resolved])
   const other = resolved === "dark" ? "light" : "dark"
-  if (root.classList.contains(resolved) && !root.classList.contains(other)) return
+  if (root.classList.contains(resolved) && !root.classList.contains(other) && root.dataset.theme === choice) return
   root.classList.add("theme-switching")
   root.classList.remove("light", "dark")
   root.classList.add(resolved)
+  root.dataset.theme = choice
   void root.offsetHeight
   root.classList.remove("theme-switching")
 }
@@ -69,8 +77,8 @@ export function ThemeProvider({
 
   // Covers the system theme changing underneath "Match system".
   useEffect(() => {
-    applyTheme(resolvedTheme)
-  }, [resolvedTheme])
+    applyTheme(resolvedTheme, theme)
+  }, [resolvedTheme, theme])
 
   const value = useMemo(
     () => ({
@@ -84,7 +92,7 @@ export function ThemeProvider({
         }
         // Repaint now, before React re-renders, so the controls that move
         // in response (the thumb) travel with transitions back on.
-        applyTheme(resolve(next, systemDark))
+        applyTheme(resolve(next, systemDark), next)
         setThemeState(next)
       },
     }),

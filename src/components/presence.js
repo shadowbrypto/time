@@ -35,7 +35,7 @@ function PresenceGroup({ label, people, working }) {
         className={cn("h-2 w-2 shrink-0 rounded-full", working ? "bg-positive" : "bg-muted-foreground/50")}
       />
       {/* On a phone the pill spans the page, and the faces loosen to fill it. */}
-      <span className="whitespace-nowrap text-[13px] font-medium">
+      <span className="whitespace-nowrap text-[12px] font-medium">
         <span className="time-numerals">{people.length}</span> {label.toLowerCase()}
       </span>
       <Facepile people={people} showAll size={phone ? 24 : 28} spread={phone} />

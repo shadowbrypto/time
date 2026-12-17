@@ -44,7 +44,7 @@ export function RoleTag({ role, as: Tag = "p", size, className }) {
     <Tag
       className={cn(
         "inline-flex min-w-0 max-w-full items-center rounded-full bg-[color-mix(in_oklab,currentColor_11%,transparent)] pb-px font-medium",
-        small ? "h-5 gap-[3px] px-1.5 text-[11px] leading-[14px]" : "h-6 gap-1 px-2 text-[12px] leading-4",
+        small ? "h-5 gap-[3px] px-1.5 text-[12px] leading-[14px]" : "h-6 gap-1 px-2 text-[12px] leading-4",
         className
       )}
     >

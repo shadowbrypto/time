@@ -177,14 +177,14 @@ function PersonRow({ person }) {
       {/* The photo is as tall as the name and tag beside it: 16 + 4 + 20. */}
       <Avatar teammate={person.teammate} size={40} loading="lazy" />
       <span className="min-w-0 flex-1">
-        <span translate="no" className="block truncate text-[14px] font-semibold leading-4">
+        <span translate="no" className="block truncate text-[12px] font-medium leading-4">
           {person.teammate.name}
         </span>
         <RoleTag as="span" size="sm" role={person.teammate.role} className="mt-1 flex w-fit text-muted-foreground" />
       </span>
-      <span className="time-numerals flex shrink-0 items-baseline text-[20px] font-light leading-none tracking-[-0.01em]">
+      <span className="time-numerals flex shrink-0 items-baseline text-[16px] font-light leading-none tracking-[-0.01em]">
         {digits}
-        {period && <span className="ml-0.5 text-[11px] font-medium">{period}</span>}
+        {period && <span className="ml-0.5 text-[12px] font-medium">{period}</span>}
         <span className="sr-only">{person.working ? ", in working hours" : ", off hours"}</span>
       </span>
     </li>
@@ -209,7 +209,7 @@ function FilterLabel({ item, count }) {
 }
 
 // On a phone the pill spans the map's width and its options share it evenly.
-const filterOption = "flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium max-sm:flex-1 max-sm:justify-center"
+const filterOption = "flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium max-sm:flex-1 max-sm:justify-center"
 
 function WorldMap({ now, people }) {
   // The filter lives in the URL with the rest of the page's state.
@@ -340,20 +340,20 @@ function WorldMap({ now, people }) {
           )}
 
           {status === "loading" && (
-            <p role="status" className="absolute inset-0 flex items-center justify-center text-[13px] text-muted-foreground">
+            <p role="status" className="absolute inset-0 flex items-center justify-center text-[12px] text-muted-foreground">
               Loading the map…
             </p>
           )}
 
           {status === "error" && (
             <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 The map didn’t load. Check your connection and try again.
               </p>
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-muted px-3.5 text-[13px] font-medium transition-colors hover:bg-accent"
+                className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-muted px-3.5 text-[12px] font-medium transition-colors hover:bg-accent"
               >
                 <RotateCw aria-hidden="true" size={14} />
                 Reload map
@@ -362,7 +362,7 @@ function WorldMap({ now, people }) {
           )}
 
           {ready && counts[filter] === 0 && (
-            <p className="absolute left-4 top-3 text-[13px] text-muted-foreground">
+            <p className="absolute left-4 top-3 text-[12px] text-muted-foreground">
               {filter === "working" ? "Nobody is in working hours right now." : "Nobody is off right now."}
             </p>
           )}

@@ -5,8 +5,9 @@
 /*
   Look: Apple World Clock.
   A surface's lightness is the local time of day there (night, dawn or dusk,
-  day), on tiles, on the Scheduler's tracks and on the map alike. Vermilion is
-  reserved for "now" and for what you have picked. Green only ever means
+  day), on tiles, on the Scheduler's tracks and on the map alike. The accent
+  (vermilion here, petrol in the Light and Dark themes below) is reserved for
+  "now" and for what you have picked. Green only ever means
   "in working hours"; someone who is off gets the same dot in grey.
 */
 @layer base {
@@ -92,6 +93,90 @@
   }
 }
 
+/*
+  Petrol: the Light and Dark choices. One hue, and each theme is designed on
+  its own terms rather than as the other turned inside out.
+
+  Light is paper and ink: a pale sea-mist page, cards a breath off white, text
+  in a petrol so deep it reads as black, and the accent itself dark and dense
+  (it has to carry white text on a button and stand on white cards).
+
+  Dark is deep water: a blue-black page a little bluer than the hue, surfaces
+  that lift toward teal as they come forward, text a cool off-white, and the
+  accent turned into a luminous aqua, because a dark petrol would vanish there.
+
+  "System" keeps the neutral theme above, with vermilion.
+*/
+@layer base {
+  html[data-theme="light"] {
+    --background: 190 30% 91%;
+    --foreground: 196 62% 9%;
+    --surface: 186 40% 98%;
+    --card: 186 40% 98%;
+    --card-foreground: 196 62% 9%;
+    --popover: 186 40% 98%;
+    --popover-foreground: 196 62% 9%;
+    --primary: 192 82% 27%;
+    --primary-foreground: 185 60% 97%;
+    --secondary: 190 26% 87%;
+    --secondary-foreground: 196 62% 9%;
+    --muted: 190 26% 87%;
+    --muted-foreground: 195 20% 34%;
+    --accent: 190 26% 83%;
+    --accent-foreground: 196 62% 9%;
+    --border: 191 22% 79%;
+    --input: 191 22% 79%;
+    --ring: 196 62% 9%;
+
+    --now: 188 90% 34%;
+    --now-text: 191 90% 25%;
+
+    --day: 186 40% 98%;
+    --day-foreground: 196 62% 9%;
+    --day-muted: 195 20% 34%;
+    --night: 197 48% 16%;
+    --night-foreground: 186 45% 96%;
+    --night-muted: 190 20% 76%;
+    --tile-line: 191 22% 83% / 1;
+    --map-line: 192 16% 58%;
+    --map-off: 192 8% 54%;
+  }
+
+  html[data-theme="dark"] {
+    --background: 200 50% 4.5%;
+    --foreground: 184 32% 94%;
+    --surface: 197 36% 9%;
+    --card: 197 36% 9%;
+    --card-foreground: 184 32% 94%;
+    --popover: 196 30% 14%;
+    --popover-foreground: 184 32% 94%;
+    --primary: 183 72% 48%;
+    --primary-foreground: 200 70% 7%;
+    --secondary: 196 26% 14%;
+    --secondary-foreground: 184 32% 94%;
+    --muted: 196 26% 14%;
+    --muted-foreground: 190 16% 66%;
+    --accent: 195 24% 20%;
+    --accent-foreground: 184 32% 94%;
+    --border: 196 22% 19%;
+    --input: 196 22% 19%;
+    --ring: 184 32% 94%;
+
+    --now: 183 72% 48%;
+    --now-text: 183 70% 64%;
+
+    --day: 193 20% 27%;
+    --day-foreground: 184 32% 96%;
+    --day-muted: 190 14% 74%;
+    --night: 200 44% 6.5%;
+    --night-foreground: 188 24% 84%;
+    --night-muted: 190 12% 58%;
+    --tile-line: 196 24% 15% / 1;
+    --map-line: 192 12% 46%;
+    --map-off: 192 8% 50%;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -104,7 +189,7 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.4;
     /* The straight-stemmed 6 and 9 the clock numerals use, on all text, so a
        "6" in a sentence matches the "6:53" beside it. */

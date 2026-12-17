@@ -129,7 +129,8 @@ function Status({ day, strong }) {
       {day.working ? (
         <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-positive" />
       ) : (
-        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
+        // In the card's own muted ink, so it shows on day, dusk and night cards alike.
+        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
       )}
       <span className="truncate">{day.working ? <>{amount} left</> : <>Starts in {amount}</>}</span>
     </span>
@@ -141,7 +142,7 @@ export function DayMeter({ teammate, minutes, muted, strong }) {
   return (
     <div className="mt-3" role="img" aria-label={`${day.status}. Working hours ${day.hours}.`}>
       <DitherStrip day={day} minutes={minutes} />
-      <div className={cn("mt-2 flex items-center justify-between gap-3 text-[13px]", muted)}>
+      <div className={cn("mt-2 flex items-center justify-between gap-3 text-[12px]", muted)}>
         <Status day={day} strong={strong} />
         <span className="time-numerals shrink-0">{day.hours}</span>
       </div>

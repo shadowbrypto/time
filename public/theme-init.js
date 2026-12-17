@@ -3,6 +3,8 @@
 (function () {
   try {
     var theme = localStorage.getItem("timetosync-theme") || "system";
+    // The choice itself: Light and Dark are the petrol themes, System the neutral one.
+    document.documentElement.dataset.theme = theme;
     if (theme === "system") {
       theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }

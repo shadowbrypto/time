@@ -189,7 +189,15 @@ const TrackRow = memo(function TrackRow({ participant }) {
               )}
             >
               {labelled && (
-                <span className="time-numerals pointer-events-none absolute left-1 top-[calc(50%-1.5px)] z-[1] -translate-y-1/2 whitespace-nowrap text-[11px] font-semibold leading-none">
+                <span
+                  className={cn(
+                    "time-numerals pointer-events-none absolute top-[calc(50%-1.5px)] z-[1] -translate-y-1/2 whitespace-nowrap text-[12px] font-medium leading-none",
+                    slot < SLOTS - 2 && "left-1"
+                  )}
+                  // In the day's last hour there is no room after the cell's own
+                  // edge: the hour ends 6px inside the track's end instead of being cut.
+                  style={slot < SLOTS - 2 ? undefined : { right: `calc(${slot - (SLOTS - 1)} * 100% + 6px)` }}
+                >
                   {formatHour(localMinute)}
                 </span>
               )}
@@ -541,7 +549,7 @@ function Scheduler() {
           <button
             type="button"
             onClick={() => pick(picks[0])}
-            className="time-numerals inline-flex h-8 items-center whitespace-nowrap rounded-full bg-primary px-3 text-[13px] font-semibold text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90"
+            className="time-numerals inline-flex h-8 items-center whitespace-nowrap rounded-full bg-primary px-3 text-[12px] font-medium text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90"
           >
             Pick {formatMinuteRange(picks[0].start * SLOT_MINUTES, (picks[0].end + 1) * SLOT_MINUTES)}
           </button>
@@ -550,7 +558,7 @@ function Scheduler() {
       <EaseHeight>
       <header ref={headerRef} aria-live="polite" className="lg:flex lg:items-start lg:justify-between lg:gap-8">
         <div className="min-w-0">
-          <h1 tabIndex={-1} className="text-[28px] font-bold leading-[1.15] tracking-[-0.022em] outline-none sm:text-[34px]">
+          <h1 tabIndex={-1} className="text-[32px] font-medium leading-[1.15] tracking-[-0.022em] outline-none">
             {headline}
           </h1>
           <p className="mt-1.5 max-w-[68ch] text-muted-foreground">{detail}</p>
@@ -565,7 +573,7 @@ function Scheduler() {
                   key={item.start}
                   type="button"
                   onClick={() => pick(item)}
-                  className="time-numerals inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-primary px-3 text-[15px] font-semibold text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90 sm:px-4 sm:text-[15px]"
+                  className="time-numerals inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-primary px-3 text-[16px] font-medium text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90 sm:px-4"
                 >
                   Pick {formatMinuteRange(item.start * SLOT_MINUTES, (item.end + 1) * SLOT_MINUTES)}
                 </button>
@@ -589,7 +597,7 @@ function Scheduler() {
               inert={!peopleAction || undefined}
               aria-hidden={!peopleAction || undefined}
               className={cn(
-                "hit-target grid rounded-md text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
+                "hit-target grid rounded-md text-[12px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
                 !peopleAction && "opacity-0"
               )}
             >
@@ -625,7 +633,7 @@ function Scheduler() {
                 onClick={() => toggleTeammate(teammate.id)}
                 className={cn(
                   "flex min-w-0 flex-col items-center gap-1.5 rounded-xl py-1 text-[12px] font-medium transition-[background-color,box-shadow]",
-                  "sm:h-11 sm:shrink-0 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-surface sm:py-0 sm:pl-1.5 sm:pr-3.5 sm:text-[15px]",
+                  "sm:h-11 sm:shrink-0 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-surface sm:py-0 sm:pl-1.5 sm:pr-3.5 sm:text-[16px]",
                   selected ? "sm:shadow-[inset_0_0_0_2px_hsl(var(--now))]" : "sm:hover:bg-accent"
                 )}
               >
@@ -639,7 +647,7 @@ function Scheduler() {
                   <Avatar teammate={teammate} size={32} className="max-sm:!h-11 max-sm:!w-11" />
                   {/* Picked: an vermilion tick at the corner, the face left in view. */}
                   {selected && (
-                    <span className="absolute -bottom-0.5 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-now text-black ring-2 ring-background sm:ring-surface">
+                    <span className="absolute -bottom-0.5 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-now text-primary-foreground ring-2 ring-background sm:ring-surface">
                       <Check aria-hidden="true" size={10} strokeWidth={3.5} />
                     </span>
                   )}
@@ -647,7 +655,7 @@ function Scheduler() {
                 <span translate="no" className={cn("max-w-full truncate", !selected && "max-sm:text-muted-foreground")}>
                   {teammate.name}
                 </span>
-                <span className="hidden text-[13px] font-normal text-muted-foreground sm:inline">
+                <span className="hidden text-[12px] font-normal text-muted-foreground sm:inline">
                   {teammate.timezoneDisplay}
                 </span>
               </button>
@@ -668,7 +676,7 @@ function Scheduler() {
               inert={!selection || undefined}
               aria-hidden={!selection || undefined}
               className={cn(
-                "hit-target shrink-0 rounded-md px-1 text-[13px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
+                "hit-target shrink-0 rounded-md px-1 text-[12px] font-medium text-foreground underline decoration-border underline-offset-4 transition-opacity hover:decoration-foreground",
                 !selection && "opacity-0"
               )}
             >
@@ -692,7 +700,7 @@ function Scheduler() {
                       {!participant.teammate && (
                         <span
                           aria-hidden="true"
-                          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold text-background sm:flex"
+                          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-[12px] font-medium text-background sm:flex"
                         >
                           You
                         </span>
@@ -700,13 +708,13 @@ function Scheduler() {
                       <div className="min-w-0 flex-1">
                         <p
                           translate={participant.teammate ? "no" : undefined}
-                          className="truncate text-[15px] font-semibold leading-tight"
+                          className="truncate text-[16px] font-medium leading-tight"
                         >
                           {participant.name}
                         </p>
                         <p
                           className={cn(
-                            "time-numerals mt-0.5 flex items-center gap-1 text-[12px] leading-tight sm:text-[13px]",
+                            "time-numerals mt-0.5 flex items-center gap-1 text-[12px] leading-tight",
                             selection ? "text-foreground" : "text-muted-foreground"
                           )}
                         >
@@ -737,7 +745,7 @@ function Scheduler() {
                 {axisHours.map((hour) => (
                   <span
                     key={hour}
-                    className="time-numerals absolute top-1 whitespace-nowrap text-[11px] font-medium text-muted-foreground"
+                    className="time-numerals absolute top-1 whitespace-nowrap text-[12px] font-medium text-muted-foreground"
                     style={{ left: `${(hour / 24) * 100}%` }}
                   >
                     {formatHour(hour * 60)}
@@ -823,7 +831,7 @@ function Scheduler() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "time-numerals absolute top-[calc(100%+8px)] flex h-6 items-center whitespace-nowrap rounded-[7px] bg-now px-2 text-[12px] font-semibold text-black",
+                        "time-numerals absolute top-[calc(100%+8px)] flex h-6 items-center whitespace-nowrap rounded-[7px] bg-now px-2 text-[12px] font-medium text-black",
                         selection.start > SLOTS * 0.7 ? "right-0" : "left-0"
                       )}
                     >
@@ -843,7 +851,7 @@ function Scheduler() {
         </div>
           {/* The key to the grid, under it like a chart's. Swatches are the thing they explain, set in dither: the surfaces as
               the grid draws them, the lines as rows of 2px dots in their colour. */}
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground sm:gap-x-4">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground sm:gap-x-4">
             <span className="flex items-center gap-1.5">
               {/* The grid's own four surfaces in order: night, the two dithered
                   twilights, day. Its edge is drawn inside, like the grid's rows,
@@ -903,8 +911,8 @@ function Scheduler() {
             <span className="hidden sm:flex">
               <Facepile people={footer.invited.map((participant) => participant.teammate)} max={5} size={32} />
             </span>
-            <p className="min-w-0 text-[13px] text-muted-foreground">
-              <span className="time-numerals block truncate text-[15px] font-semibold text-foreground">
+            <p className="min-w-0 text-[12px] text-muted-foreground">
+              <span className="time-numerals block truncate text-[16px] font-medium text-foreground">
                 {footer.rangeLabel}
               </span>
               You and {footer.invited.length} {footer.invited.length === 1 ? "teammate" : "teammates"}
@@ -914,7 +922,7 @@ function Scheduler() {
             <p
               role="status"
               aria-live="polite"
-              className={cn("text-[13px] text-muted-foreground", message === "copied" && "max-sm:sr-only")}
+              className={cn("text-[12px] text-muted-foreground", message === "copied" && "max-sm:sr-only")}
               style={{
                 opacity: messageShown ? 1 : 0,
                 transform: messageShown ? "none" : "translateY(3px)",
@@ -927,7 +935,7 @@ function Scheduler() {
             <button
               type="button"
               onClick={copyTimes}
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-[15px] font-semibold text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90"
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-[16px] font-medium text-primary-foreground transition-[filter] hover:brightness-95 active:brightness-90"
             >
               {copyState === "copied" ? (
                 <Check aria-hidden="true" size={16} strokeWidth={2.5} />

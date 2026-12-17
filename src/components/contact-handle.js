@@ -35,29 +35,10 @@ const platforms = {
 
 const platformOf = (teammate) => (teammate.contact ? platforms[teammate.contact.platform] : null)
 
-// The platform's logo on a small white disc, to sit on the corner of an
-// avatar. White whatever the theme, as app icons are, so the logo keeps its
-// own colours and the X mark stays black.
-export function PlatformBadge({ teammate, size = 18, className }) {
-  const platform = platformOf(teammate)
-  if (!platform) return null
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex items-center justify-center rounded-full bg-white text-black shadow-[0_0_0_1.5px_rgb(0_0_0/0.12)]",
-        className
-      )}
-      style={{ width: size, height: size }}
-    >
-      {platform.mark(Math.round(size * 0.66))}
-    </span>
-  )
-}
-
-// Just the handle: the avatar beside it already wears the platform's logo.
+// The platform's own mark, bare, then the handle with its "@": the mark leads
+// the line the way the pin leads the place.
 const base =
-  "hit-target inline-flex max-w-full items-center rounded-[4px] text-[13px] underline-offset-2 hover:underline"
+  "hit-target inline-flex max-w-full items-center gap-1 rounded-[4px] text-[12px] underline-offset-2 hover:underline"
 
 // What the tooltip says in place of its label once the handle is pressed.
 const notes = {
@@ -105,6 +86,7 @@ export function ContactHandle({ teammate, className }) {
         data-tip-stays=""
         className={cn(base, className)}
       >
+        {platform.mark(12)}
         <span translate="no" className="truncate">
           {handle}
         </span>

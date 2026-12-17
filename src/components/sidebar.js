@@ -84,7 +84,7 @@ const trimmed = "[text-box:trim-both_cap_alphabetic]"
 // 4px of room underneath and take it back with a margin so nothing moves.
 const trimmedClip = `${trimmed} supports-[text-box:trim-both_cap_alphabetic]:-mb-1 supports-[text-box:trim-both_cap_alphabetic]:pb-1`
 
-const row = "flex h-11 w-full items-center rounded-full text-[15px] font-medium transition-colors"
+const row = "flex h-11 w-full items-center rounded-full text-[16px] font-medium transition-colors"
 
 // Hover is a whisper, selection is a statement. A hovered row only warms its
 // text to full strength over a tint a third as strong as the selected row's
@@ -159,7 +159,7 @@ export function Sidebar({ className }) {
               <PanelLeft aria-hidden="true" {...utilityIcon} />
             </span>
           </button>
-          <span translate="no" className={cn(label(collapsed), "text-[17px] font-semibold tracking-[-0.01em]")}>
+          <span translate="no" className={cn(label(collapsed), "text-[16px] font-medium tracking-[-0.01em]")}>
             <img src="/favicon.svg" alt="" width="22" height="22" className="mr-2 inline-block align-[-5px]" />
             Teamline
           </span>
@@ -229,7 +229,7 @@ export function Sidebar({ className }) {
                   {place}
                 </p>
                 <p className={cn("flex items-baseline gap-1 leading-none", trimmed)} style={{ marginLeft: digitInset(digits) }}>
-                  <span className="time-numerals text-[30px] font-light tracking-[-0.02em]">{digits}</span>
+                  <span className="time-numerals text-[32px] font-light tracking-[-0.02em]">{digits}</span>
                   {period && <span className="text-[12px] font-medium">{period}</span>}
                 </p>
                 <p className={cn("truncate text-[12px] leading-none text-muted-foreground", trimmedClip)}>{dateFormat.format(now)}</p>
@@ -244,12 +244,12 @@ export function Sidebar({ className }) {
             >
               {/* Collapsed: the city in short, then the time. */}
               {city && (
-                <p translate="no" className="mb-1.5 text-[11px] font-semibold leading-none tracking-[0.04em] text-muted-foreground">
+                <p translate="no" className="mb-1.5 text-[12px] font-medium leading-none tracking-[0.04em] text-muted-foreground">
                   {shortPlace(city)}
                 </p>
               )}
-              <p className="time-numerals text-[13px] font-semibold leading-none">{digits}</p>
-              {period && <p className="mt-1 text-[11px] font-medium leading-none text-muted-foreground">{period}</p>}
+              <p className="time-numerals text-[12px] font-medium leading-none">{digits}</p>
+              {period && <p className="mt-1 text-[12px] font-medium leading-none text-muted-foreground">{period}</p>}
             </div>
           </div>
 
@@ -337,7 +337,7 @@ export function TabBar() {
             to={item.href}
             className={({ isActive }) =>
               cn(
-                "flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium -outline-offset-2",
+                "flex flex-1 flex-col items-center justify-center gap-0.5 text-[12px] font-medium -outline-offset-2",
                 isActive ? "text-foreground" : "text-muted-foreground"
               )
             }
@@ -385,12 +385,12 @@ export function MobileBar() {
       )}
       style={{ height: BAR_HEIGHT }}
     >
-      <span translate="no" className="flex shrink-0 items-center text-[17px] font-semibold tracking-[-0.01em]">
+      <span translate="no" className="flex shrink-0 items-center text-[16px] font-medium tracking-[-0.01em]">
         <img src="/favicon.svg" alt="" width="22" height="22" className="mr-2" />
         Teamline
       </span>
       {/* The middle: what the page is about, handed over by its `BarInfo`. */}
-      <span ref={setSlot} className="flex h-full min-w-0 items-center justify-center px-2.5 text-[15px] font-semibold" />
+      <span ref={setSlot} className="flex h-full min-w-0 items-center justify-center px-2.5 text-[16px] font-medium" />
       <button
         type="button"
         aria-label={`Appearance: ${active.label}. Switch to ${next.label}`}
@@ -423,7 +423,7 @@ export function PhoneClock({ className }) {
         <div className="relative flex h-[72px] min-w-0 flex-col justify-between py-1">
           <p className="truncate text-[12px] leading-none text-muted-foreground">{place}</p>
           <p className="flex items-baseline gap-1 leading-none">
-            <span className="time-numerals text-[30px] font-light tracking-[-0.02em]">{digits}</span>
+            <span className="time-numerals text-[32px] font-light tracking-[-0.02em]">{digits}</span>
             {period && <span className="text-[12px] font-medium">{period}</span>}
           </p>
           <p className="truncate text-[12px] leading-none text-muted-foreground">{dateFormat.format(now)}</p>

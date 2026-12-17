@@ -8,14 +8,14 @@ const checker = {
 
 /*
   The title of a section of a page ("Teammates", "Team map", "Time"): a dither
-  tick, the name in small spaced capitals, then a hairline that runs to
+  tick, the name in small semibold type (never capitals), then a hairline that runs to
   whatever shares the row, or to the row's end. Give it a flex row to sit in.
 */
 export function SectionTitle({ id, children, className }) {
   return (
     <div className={cn("flex min-w-0 flex-1 items-center gap-2.5", className)}>
       <span aria-hidden="true" className="h-3 w-2 shrink-0 opacity-70" style={checker} />
-      <h2 id={id} className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.09em]">
+      <h2 id={id} className="shrink-0 text-[12px] font-medium">
         {children}
       </h2>
       <span aria-hidden="true" className="ml-0.5 h-px min-w-0 flex-1 bg-tile-line" />

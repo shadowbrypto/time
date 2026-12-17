@@ -20,8 +20,7 @@ export function Avatar({ teammate, size = 40, label, loading = "eager", classNam
           role={label ? "img" : undefined}
           aria-label={label}
           aria-hidden={label ? undefined : true}
-          className="m-auto font-semibold text-muted-foreground"
-          style={{ fontSize: Math.round(size * 0.42) }}
+          className="m-auto text-[12px] font-medium leading-none text-muted-foreground"
         >
           {teammate.name.charAt(0).toUpperCase()}
         </span>
@@ -119,7 +118,7 @@ export function Facepile({
         <Slot open={!showAll} first={false} size={size} delay={showAll ? 0 : extras * step}>
           <span
             className={cn(
-              "time-numerals relative inline-flex shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground ring-2",
+              "time-numerals relative inline-flex shrink-0 items-center justify-center rounded-full bg-muted text-[12px] font-medium text-muted-foreground ring-2",
               ringClassName
             )}
             style={{ width: size, height: size }}

@@ -2,13 +2,13 @@ import { memo } from "react"
 import { cn } from "../lib/utils"
 import { clockParts, describeDayShift, describeOffset, signedDayShift, signedOffset, surfaceFor } from "../lib/time"
 import { Avatar } from "./avatar"
-import { ContactHandle, PlatformBadge } from "./contact-handle"
+import { ContactHandle } from "./contact-handle"
 import { DayMeter } from "./day-meter"
 import { Place, RoleTag } from "./meta-line"
 
 // One teammate. The time is the hero: large light numerals, as World Clock
-// sets a city's time. The platform they prefer to be reached on sits as a
-// badge on their photo, with the handle as the line under their name; role
+// sets a city's time. Under their name is the handle they prefer to be
+// reached on, led by that platform's own mark; role
 // (a tag) and place (led by a pin) are the quiet line below, and under that a ruler shows where they are
 // in their own day (day-meter.js). The surface is the time of day where they
 // are (night, dawn or dusk, day); a grey dot marks anyone outside working hours.
@@ -33,25 +33,22 @@ function TeammateTileBase({ teammate, minutes, offset, dayShift, working, local 
       )}
     >
       <div className="flex items-center gap-3">
-        <span className="relative flex shrink-0">
-          <Avatar teammate={teammate} size={40} />
-          <PlatformBadge teammate={teammate} size={18} className="absolute -bottom-1 -right-1" />
-        </span>
+        <Avatar teammate={teammate} size={40} />
         <div className="min-w-0 flex-1">
-          <h3 translate="no" className="truncate text-[15px] font-semibold leading-tight">
+          <h3 translate="no" className="truncate text-[16px] font-medium leading-tight">
             {teammate.name}
           </h3>
           <ContactHandle teammate={teammate} className={cn("mt-0.5", muted)} />
         </div>
         <p className="flex shrink-0 items-baseline gap-1 leading-none">
-          <span className="time-numerals text-[34px] font-light tracking-[-0.025em]">{digits}</span>
-          {period && <span className="text-[13px] font-medium">{period}</span>}
+          <span className="time-numerals text-[32px] font-light tracking-[-0.025em]">{digits}</span>
+          {period && <span className="text-[12px] font-medium">{period}</span>}
           <span className="sr-only">{working ? ", in working hours" : ", off hours"}</span>
         </p>
       </div>
 
       {/* When the two cannot share a line, the place drops under the role. */}
-      <div className={cn("mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[13px]", muted)}>
+      <div className={cn("mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[12px]", muted)}>
         <RoleTag role={teammate.role} className="shrink-0" />
         <Place
           className="ml-auto"
