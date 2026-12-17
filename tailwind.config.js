@@ -22,9 +22,22 @@ module.exports = {
       },
       colors: {
         surface: "hsl(var(--surface))",
+        // What the dithered pictures are drawn in (the map, the globe, a
+        // section's tick): the theme's own colour, not plain black or white.
+        dither: "hsl(var(--dither))",
+        // Your own place on the globe: vermilion in every theme, the opposite
+        // of petrol, so it stands clear of the dither around it.
+        place: "hsl(var(--place))",
+        // The fill of whatever is selected (the page you are on, the chosen side
+        // of a switch) and of tooltips; hovers and presses are tints of it.
+        ink: {
+          DEFAULT: "hsl(var(--ink))",
+          foreground: "hsl(var(--ink-foreground))",
+        },
         now: {
           DEFAULT: "hsl(var(--now))",
           text: "hsl(var(--now-text))",
+          foreground: "hsl(var(--now-foreground))",
         },
         positive: {
           DEFAULT: "hsl(var(--positive))",

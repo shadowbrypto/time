@@ -14,7 +14,7 @@ const checker = {
 export function SectionTitle({ id, children, className }) {
   return (
     <div className={cn("flex min-w-0 flex-1 items-center gap-2.5", className)}>
-      <span aria-hidden="true" className="h-3 w-2 shrink-0 opacity-70" style={checker} />
+      <span aria-hidden="true" className="h-3 w-2 shrink-0 text-dither opacity-70" style={checker} />
       <h2 id={id} className="shrink-0 text-[12px] font-medium">
         {children}
       </h2>

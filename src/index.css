@@ -5,51 +5,61 @@
 /*
   Look: Apple World Clock.
   A surface's lightness is the local time of day there (night, dawn or dusk,
-  day), on tiles, on the Scheduler's tracks and on the map alike. The accent
-  (vermilion here, petrol in the Light and Dark themes below) is reserved for
-  "now" and for what you have picked. Green only ever means
-  "in working hours"; someone who is off gets the same dot in grey.
+  day), on tiles, on the Scheduler's tracks and on the map alike. Green only
+  ever means "in working hours"; someone who is off gets the same dot in grey.
+
+  Three themes. The one below is "System": pure black and white, greys with no
+  tint, and no accent at all, so "now" and what you have picked are drawn in
+  the ink itself. The only colour is in the tiny marks (the working dot, your
+  place on the globe) and in photographs and logos. Light and Dark, further
+  down, are the petrol themes, where the accent takes over "now" and "picked".
 */
 @layer base {
   :root {
     color-scheme: light;
 
-    --background: 240 14% 94%;
+    --background: 0 0% 94%;
     --foreground: 0 0% 0%;
     --surface: 0 0% 100%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
-    --primary: 14 74% 53%;
-    --primary-foreground: 0 0% 0%;
-    --secondary: 240 11% 91%;
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 91%;
     --secondary-foreground: 0 0% 0%;
-    --muted: 240 11% 91%;
-    --muted-foreground: 240 2% 40%;
-    --accent: 240 9% 88%;
+    --muted: 0 0% 91%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 88%;
     --accent-foreground: 0 0% 0%;
     --destructive: 3 100% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 83%;
-    --input: 240 6% 83%;
+    --border: 0 0% 83%;
+    --input: 0 0% 83%;
     --ring: 0 0% 0%;
     --radius: 0.75rem;
 
-    --now: 14 74% 53%;
-    --now-text: 14 92% 40%;
+    --now: 0 0% 0%;
+    --now-text: 0 0% 0%;
+    --now-foreground: 0 0% 100%;
+    --ink: 0 0% 0%;
+    --ink-foreground: 0 0% 100%;
+    --dither: 0 0% 0%;
+    /* Your own place on the globe, the same in every theme. */
+    --place: 14 80% 55%;
     --positive: 135 59% 45%;
     --positive-text: 138 59% 28%;
 
     --day: 0 0% 100%;
     --day-foreground: 0 0% 0%;
-    --day-muted: 240 2% 40%;
-    --night: 240 5% 22%;
+    --day-muted: 0 0% 40%;
+    --night: 0 0% 22%;
     --night-foreground: 0 0% 100%;
-    --night-muted: 240 4% 76%;
-    --tile-line: 240 6% 85% / 1;
-    --map-line: 240 4% 62%;
-    --map-off: 240 3% 56%;
+    --night-muted: 0 0% 76%;
+    --tile-line: 0 0% 85% / 1;
+    --map-line: 0 0% 62%;
+    --map-off: 0 0% 56%;
   }
 
   .dark {
@@ -57,39 +67,43 @@
 
     --background: 0 0% 0%;
     --foreground: 0 0% 100%;
-    --surface: 240 3% 11%;
-    --card: 240 3% 11%;
+    --surface: 0 0% 11%;
+    --card: 0 0% 11%;
     --card-foreground: 0 0% 100%;
-    --popover: 240 2% 18%;
+    --popover: 0 0% 18%;
     --popover-foreground: 0 0% 100%;
-    --primary: 14 68% 56%;
+    --primary: 0 0% 100%;
     --primary-foreground: 0 0% 0%;
-    --secondary: 240 2% 18%;
+    --secondary: 0 0% 18%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 240 2% 18%;
-    --muted-foreground: 240 3% 65%;
-    --accent: 240 2% 24%;
+    --muted: 0 0% 18%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 0 0% 24%;
     --accent-foreground: 0 0% 100%;
     --destructive: 3 100% 61%;
     --destructive-foreground: 0 0% 0%;
-    --border: 240 2% 23%;
-    --input: 240 2% 23%;
+    --border: 0 0% 23%;
+    --input: 0 0% 23%;
     --ring: 0 0% 100%;
 
-    --now: 14 68% 56%;
-    --now-text: 14 80% 66%;
+    --now: 0 0% 100%;
+    --now-text: 0 0% 100%;
+    --now-foreground: 0 0% 0%;
+    --ink: 0 0% 100%;
+    --ink-foreground: 0 0% 0%;
+    --dither: 0 0% 100%;
     --positive: 135 64% 50%;
     --positive-text: 135 64% 56%;
 
-    --day: 240 2% 27%;
+    --day: 0 0% 27%;
     --day-foreground: 0 0% 100%;
-    --day-muted: 240 3% 72%;
-    --night: 240 4% 7%;
-    --night-foreground: 240 5% 82%;
-    --night-muted: 240 3% 58%;
-    --tile-line: 240 2% 18% / 1;
-    --map-line: 240 3% 46%;
-    --map-off: 240 3% 50%;
+    --day-muted: 0 0% 72%;
+    --night: 0 0% 7%;
+    --night-foreground: 0 0% 82%;
+    --night-muted: 0 0% 58%;
+    --tile-line: 0 0% 18% / 1;
+    --map-line: 0 0% 46%;
+    --map-off: 0 0% 50%;
   }
 }
 
@@ -105,7 +119,7 @@
   that lift toward teal as they come forward, text a cool off-white, and the
   accent turned into a luminous aqua, because a dark petrol would vanish there.
 
-  "System" keeps the neutral theme above, with vermilion.
+  "System" keeps the theme above: pure black and white.
 */
 @layer base {
   html[data-theme="light"] {
@@ -130,6 +144,11 @@
 
     --now: 188 90% 34%;
     --now-text: 191 90% 25%;
+    --now-foreground: 196 62% 9%;
+    /* Selected things are petrol you can see, not ink so dark it reads as black. */
+    --ink: 192 82% 24%;
+    --ink-foreground: 185 60% 97%;
+    --dither: 192 78% 25%;
 
     --day: 186 40% 98%;
     --day-foreground: 196 62% 9%;
@@ -164,6 +183,11 @@
 
     --now: 183 72% 48%;
     --now-text: 183 70% 64%;
+    --now-foreground: 200 70% 7%;
+    /* Selected things are a pale aqua, the page's own light, not plain white. */
+    --ink: 184 50% 86%;
+    --ink-foreground: 200 70% 7%;
+    --dither: 184 52% 76%;
 
     --day: 193 20% 27%;
     --day-foreground: 184 32% 96%;
@@ -251,6 +275,12 @@
       --hit: 44px;
     }
   }
+}
+
+/* System is black and white: the sky-coloured grounds (the city code, the head
+   of a time-zone tile) lose their colour there and keep their light. */
+html[data-theme="system"] .sky-ground {
+  filter: grayscale(1);
 }
 
 /* A theme change repaints everything in the same frame: transitions are off

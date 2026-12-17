@@ -494,11 +494,11 @@ function WorldMap({ now, people }) {
                 <FilterLabel item={item} count={counts[item.id]} />
               </button>
             ))}
-            <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 rounded-full bg-foreground" style={thumb} />
+            <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 rounded-full bg-ink" style={thumb} />
             {thumbBox && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex p-[3px] text-background"
+                className="pointer-events-none absolute inset-0 flex p-[3px] text-ink-foreground"
                 style={{
                   clipPath: `inset(${thumbBox.y}px ${thumbBox.groupW - thumbBox.x - thumbBox.w}px ${thumbBox.groupH - thumbBox.y - thumbBox.h}px ${thumbBox.x}px round 999px)`,
                   transition: thumbTravels ? `clip-path ${MOVE}ms ${TRAVEL}` : "none",

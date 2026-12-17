@@ -30,10 +30,10 @@ There is no backend and no request to any other origin at runtime. The one serve
 - `src/components/city-code.js` — the viewer's city as a short code in dither, beside the sidebar clock
 - `src/components/side-art.js` — the half globe behind the sidebar clock: it turns slowly, the viewer's city marked on it
 - `src/lib/globe.js` — the globe's frame maths and shader; `globe-webgl.js` draws it, `globe-canvas.js` is the fallback without WebGL
-- `src/components/theme-provider.js` — light / dark / system (Light and Dark are the petrol themes, System the neutral one; the choice is on `<html>` as `data-theme`); `public/theme-init.js` applies it before first paint
+- `src/components/theme-provider.js` — light / dark / system (Light and Dark are the petrol themes, System the black and white one; the choice is on `<html>` as `data-theme`); `public/theme-init.js` applies it before first paint
 - `src/components/teammate-tile.js` — one teammate card
 - `src/components/meta-line.js` — `RoleTag` (role as a tag with its own icon) and `Place` (pin, place, quiet offset)
-- `src/components/day-meter.js` — the card's day ruler (a strip of dither that fills up through the working day, one vermilion column for now) and the status line under it
+- `src/components/day-meter.js` — the card's day ruler (a strip of dither that fills up through the working day, one accent column for now) and the status line under it
 - `src/components/contact-handle.js` — `ContactHandle`: the platform's bare mark (Telegram, Slack, X), then the handle, which copies itself on a press
 - `src/components/section-title.js` — `SectionTitle`: the heading of every page section (dither tick, small semibold title, hairline)
 - `src/components/avatar.js` — `Avatar`, `Facepile`
@@ -59,8 +59,10 @@ The look is Apple World Clock. The rules are written at the top of `src/index.cs
 - System font; times in large, light, tabular numerals. No monospace.
 - Three type sizes and no more: `text-[12px]` (small text), `text-[16px]` (body), `text-[32px]` (page headline and clock numerals). No weight above medium (`font-medium`, 500); hierarchy inside a size comes from colour and the step to light for large numerals. No heading is set in capitals. `src/type-scale.test.js` fails on a fourth size, a heavier weight or a capitals rule; the dithered city code is a drawing, not text.
 - A surface's lightness is the local time of day there (night, dawn or dusk, day).
-- Themes: Light and Dark are built from one hue, petrol, each designed on its own terms (paper and ink; deep water with an aqua accent). System is the neutral theme with vermilion. All three are in `src/index.css`.
-- The accent (`now`: petrol or aqua, vermilion in System) only for the current time and what the user has picked. Green (`positive`) only for "in working hours". Someone who is off gets the same dot in grey.
+- Themes: Light and Dark are built from one hue, petrol, each designed on its own terms (paper and ink; deep water with an aqua accent). System is pure black and white: untinted greys and no accent, so "now" and "picked" are drawn in the ink itself and the sky-coloured tiles go grey (`.sky-ground`). All three are in `src/index.css`.
+- The accent (`now`: petrol or aqua; plain ink in System) only for the current time and what the user has picked. Green (`positive`) only for "in working hours". Someone who is off gets the same dot in grey.
+- Selected things (the page you are on, the chosen side of a switch) and tooltips are filled with `ink` / `ink-foreground`; hovers and presses are tints of `ink` (`hover:bg-ink/[0.07]`), never a fixed black or white, so they take the theme's colour.
+- Dithered pictures (the map, the globe, a section's tick) are drawn in `dither`, the theme's own colour. The viewer's place on the globe is vermilion (`place`) in every theme.
 - No per-role colours, no emoji as icons. Navigation uses the filled glyphs in `icons.js`; other icons come from `lucide-react` with `utilityIcon`.
 - Nested corners are concentric: outer radius = inner radius + the gap between them. Note `rounded-lg` is 12px here (`--radius`), so nested shapes use explicit values such as `rounded-[10px]` / `rounded-[7px]`.
 - Nothing pops: things that appear or resize get a transition (use the helpers in `motion.js`); `prefers-reduced-motion` is honoured globally. A theme change repaints in one frame (`theme-provider.js` turns transitions off for that one style change).

@@ -29,7 +29,7 @@ const readStored = (key, fallback) => {
 // the petrol themes for the Light and Dark choices, the neutral one for System.
 const themeColors = {
   light: { light: "#e1edef", dark: "#060d11" },
-  system: { light: "#eeeef2", dark: "#000000" },
+  system: { light: "#f0f0f0", dark: "#000000" },
 }
 themeColors.dark = themeColors.light
 

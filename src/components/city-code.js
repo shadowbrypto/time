@@ -81,7 +81,7 @@ export function CityCode({ code, minutes, size = 72, className }) {
     <div
       aria-hidden="true"
       className={cn(
-        "shrink-0 overflow-hidden rounded-[8px] [background-image:var(--deep)] dark:[background-image:var(--pale)]",
+        "sky-ground shrink-0 overflow-hidden rounded-[8px] [background-image:var(--deep)] dark:[background-image:var(--pale)]",
         className
       )}
       style={{ width: size, height: size, "--deep": skyGround(minutes), "--pale": skyGround(minutes, true) }}

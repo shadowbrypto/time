@@ -123,7 +123,7 @@ export function ZoneMap({ minutes, timezones, className }) {
   return (
     <div
       aria-hidden="true"
-      className={className}
+      className={`sky-ground ${className || ""}`}
       style={{
         backgroundImage: skyGround(minutes),
       }}

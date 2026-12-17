@@ -137,7 +137,7 @@ function SelectionGlow() {
     const resize = new ResizeObserver(paint)
     resize.observe(canvas)
     const theme = new MutationObserver(paint)
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] })
     return () => {
       resize.disconnect()
       theme.disconnect()
@@ -640,14 +640,14 @@ function Scheduler() {
                 <span
                   className={cn(
                     "relative flex rounded-full",
-                    // Phone: the vermilion ring goes round the face itself.
+                    // Phone: the accent ring goes round the face itself.
                     selected && "max-sm:shadow-[0_0_0_2px_hsl(var(--background)),0_0_0_4px_hsl(var(--now))]"
                   )}
                 >
                   <Avatar teammate={teammate} size={32} className="max-sm:!h-11 max-sm:!w-11" />
-                  {/* Picked: an vermilion tick at the corner, the face left in view. */}
+                  {/* Picked: an accent tick at the corner, the face left in view. */}
                   {selected && (
-                    <span className="absolute -bottom-0.5 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-now text-primary-foreground ring-2 ring-background sm:ring-surface">
+                    <span className="absolute -bottom-0.5 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-now text-now-foreground ring-2 ring-background sm:ring-surface">
                       <Check aria-hidden="true" size={10} strokeWidth={3.5} />
                     </span>
                   )}
@@ -700,7 +700,7 @@ function Scheduler() {
                       {!participant.teammate && (
                         <span
                           aria-hidden="true"
-                          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-[12px] font-medium text-background sm:flex"
+                          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-medium text-ink-foreground sm:flex"
                         >
                           You
                         </span>
@@ -797,7 +797,7 @@ function Scheduler() {
                 ))}
 
                 {/*
-                  The picked time. A solid vermilion frame around the rows, no wash
+                  The picked time. A solid accent frame around the rows, no wash
                   over them: the cells keep their own colours and the frame says
                   "this part". The rows are 10px round and the frame stands 4px
                   off them, so it is 14px round. A grip on each side resizes it,
@@ -831,7 +831,7 @@ function Scheduler() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "time-numerals absolute top-[calc(100%+8px)] flex h-6 items-center whitespace-nowrap rounded-[7px] bg-now px-2 text-[12px] font-medium text-black",
+                        "time-numerals absolute top-[calc(100%+8px)] flex h-6 items-center whitespace-nowrap rounded-[7px] bg-now px-2 text-[12px] font-medium text-now-foreground",
                         selection.start > SLOTS * 0.7 ? "right-0" : "left-0"
                       )}
                     >

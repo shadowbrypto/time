@@ -6,9 +6,9 @@ import { places, useShapes } from "./WorldMap"
 
 /*
   The top of a globe rising behind the sidebar's clock, in the same ordered
-  dither as the maps and in the theme's own ink. It turns slowly; the half
+  dither as the maps and in the theme's dither colour. It turns slowly; the half
   that shows is lit from the upper left, with soft coasts and a haze of dots
-  for a rim. The place you are in is one square cell in the "now" vermilion,
+  for a rim. The place you are in is one square cell in vermilion (`place`), whatever the theme,
   with a ring of dots widening from it. Decoration only.
 
   Drawn on the graphics card (lib/globe-webgl.js), or in JavaScript
@@ -41,7 +41,7 @@ export function SideArt({ coordinates, className }) {
 
     // The colours come from the theme and are read again when it changes.
     const probe = document.createElement("span")
-    probe.className = "hidden bg-now text-foreground"
+    probe.className = "hidden bg-place text-dither"
     canvas.parentNode.appendChild(probe)
     const read = () => {
       const style = getComputedStyle(probe)
@@ -54,7 +54,7 @@ export function SideArt({ coordinates, className }) {
     const themeWatcher = new MutationObserver(() => {
       colours = read()
     })
-    themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] })
 
     let inView = true
     const viewWatcher = new IntersectionObserver(([entry]) => {

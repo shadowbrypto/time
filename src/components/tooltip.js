@@ -181,7 +181,7 @@ export function TooltipLayer() {
     >
       <div
         ref={boxRef}
-        className="whitespace-nowrap rounded-[8px] bg-foreground px-2.5 py-1.5 text-[12px] font-medium leading-tight text-background shadow-[0_6px_20px_rgb(0_0_0/0.22)]"
+        className="whitespace-nowrap rounded-[8px] bg-ink px-2.5 py-1.5 text-[12px] font-medium leading-tight text-ink-foreground shadow-[0_6px_20px_rgb(0_0_0/0.22)]"
         style={{
           transformOrigin: anchor.origin,
           opacity: shown ? 1 : 0,

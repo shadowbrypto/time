@@ -58,14 +58,14 @@ function landCover(countries, cols, rows, unitsWide, unitsHigh) {
   return { cover, team }
 }
 
-// The theme's foreground as red, green and blue, and whether the theme is dark.
+// The theme's dither colour as red, green and blue, and whether the theme is dark.
 function readInk() {
   const root = document.documentElement
   const probe = document.createElement("canvas")
   probe.width = 1
   probe.height = 1
   const context = probe.getContext("2d", { willReadFrequently: true })
-  context.fillStyle = `hsl(${getComputedStyle(root).getPropertyValue("--foreground").trim().replace(/ /g, ", ")})`
+  context.fillStyle = `hsl(${getComputedStyle(root).getPropertyValue("--dither").trim().replace(/ /g, ", ")})`
   context.fillRect(0, 0, 1, 1)
   const [r, g, b] = context.getImageData(0, 0, 1, 1).data
   return { r, g, b, dark: root.classList.contains("dark") }
@@ -257,7 +257,7 @@ export function DitherMap({ countries, sun, width, unitsWide, unitsHigh, latTop,
       scene = build()
       wake()
     })
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] })
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()

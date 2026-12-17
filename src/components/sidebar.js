@@ -87,14 +87,14 @@ const trimmedClip = `${trimmed} supports-[text-box:trim-both_cap_alphabetic]:-mb
 const row = "flex h-11 w-full items-center rounded-full text-[16px] font-medium transition-colors"
 
 // Hover is a whisper, selection is a statement. A hovered row only warms its
-// text to full strength over a tint a third as strong as the selected row's
-// fill, so hovering never looks like a second selection, and rows stand 8px
+// text to full strength over a faint tint of the selected row's own fill
+// (`ink`, so it is the theme's colour and never a plain grey), so hovering never looks like a second selection, and rows stand 8px
 // apart so the tint never touches the selected pill. Icon buttons get the
 // same tint as a small disc behind the glyph instead of a grey square.
-const rowHover = "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground active:bg-foreground/[0.07] dark:hover:bg-white/[0.035] dark:active:bg-white/[0.07]"
+const rowHover = "text-muted-foreground hover:bg-ink/[0.07] hover:text-foreground active:bg-ink/[0.12]"
 const iconButton = "group text-muted-foreground transition-colors hover:text-foreground"
 const iconDisc =
-  "flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-foreground/[0.06] group-active:bg-foreground/[0.1] dark:group-hover:bg-white/[0.08] dark:group-active:bg-white/[0.13]"
+  "flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-ink/[0.09] group-active:bg-ink/[0.15]"
 const iconCell = "flex h-11 w-11 shrink-0 items-center justify-center"
 
 // Desktop: a floating panel that narrows to icons.
@@ -142,27 +142,59 @@ export function Sidebar({ className }) {
       style={{ width: collapsed ? 82 : 252, transition: `width ${MOVE}ms ${TRAVEL}` }}
     >
       <div className="flex h-full flex-col overflow-hidden rounded-[20px] border border-tile-line bg-surface p-3">
-        <div className="flex h-11 items-center">
+        {/*
+          Logo and name lead the panel; the control that folds it closes the
+          row. Folded, there is room for one thing, and it is the logo: point
+          at it (or focus it) and it turns into the control that opens the
+          panel again.
+        */}
+        <div className="relative flex h-11 items-center">
           <button
             type="button"
             onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed}
-            data-tip={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            data-tip-side={collapsed ? "right" : "bottom"}
-            className={cn(iconCell, iconButton, "rounded-full")}
+            disabled={!collapsed}
+            aria-label="Expand sidebar"
+            aria-hidden={collapsed ? undefined : true}
+            data-tip={collapsed ? "Expand sidebar" : undefined}
+            data-tip-side="right"
+            className={cn(iconCell, "group/logo relative rounded-full", collapsed ? "text-muted-foreground hover:text-foreground" : "cursor-default")}
           >
-            {/* The panel glyph alone, at the navigation's 16px so it sits
-                with the icons under it. It says "sidebar" either way round,
-                so it does not turn. */}
+            <img
+              src="/favicon.svg"
+              alt=""
+              width="22"
+              height="22"
+              className={cn("transition-opacity", collapsed && "group-hover/logo:opacity-0 group-focus-visible/logo:opacity-0")}
+            />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-0 flex items-center justify-center opacity-0 transition-opacity",
+                collapsed && "group-hover/logo:opacity-100 group-focus-visible/logo:opacity-100"
+              )}
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink/[0.09]">
+                <PanelLeft {...utilityIcon} />
+              </span>
+            </span>
+          </button>
+          <span translate="no" className={cn(label(collapsed), "-ml-1 text-[16px] font-medium tracking-[-0.01em]")}>
+            Teamline
+          </span>
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            tabIndex={collapsed ? -1 : undefined}
+            aria-label="Collapse sidebar"
+            aria-hidden={collapsed ? true : undefined}
+            data-tip={collapsed ? undefined : "Collapse sidebar"}
+            data-tip-side="bottom"
+            className={cn(iconCell, iconButton, "absolute right-0 top-0 rounded-full transition-opacity", collapsed && "pointer-events-none opacity-0")}
+          >
             <span className={iconDisc}>
               <PanelLeft aria-hidden="true" {...utilityIcon} />
             </span>
           </button>
-          <span translate="no" className={cn(label(collapsed), "text-[16px] font-medium tracking-[-0.01em]")}>
-            <img src="/favicon.svg" alt="" width="22" height="22" className="mr-2 inline-block align-[-5px]" />
-            Teamline
-          </span>
         </div>
 
         <nav aria-label="Main" className="mt-3 space-y-2">
@@ -178,7 +210,7 @@ export function Sidebar({ className }) {
                   row,
                   // The page you are on is an ink pill, like every other
                   // choice in the app (the view switch, the map's filter).
-                  isActive ? "bg-foreground text-background" : rowHover
+                  isActive ? "bg-ink text-ink-foreground" : rowHover
                 )
               }
             >
@@ -269,7 +301,7 @@ export function Sidebar({ className }) {
               {/* One thumb slides to the choice. */}
               <span
                 aria-hidden="true"
-                className="absolute left-0 top-0 rounded-full bg-foreground"
+                className="absolute left-0 top-0 rounded-full bg-ink"
                 style={thumb}
               />
               {themes.map((item, index) => {
@@ -290,7 +322,7 @@ export function Sidebar({ className }) {
                     onClick={() => setTheme(item.id)}
                     className={cn(
                       "relative flex flex-1 items-center justify-center rounded-full transition-colors",
-                      selected ? "text-background" : "text-muted-foreground hover:text-foreground"
+                      selected ? "text-ink-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <item.icon aria-hidden="true" {...utilityIcon} fill="currentColor" />
@@ -395,7 +427,7 @@ export function MobileBar() {
         type="button"
         aria-label={`Appearance: ${active.label}. Switch to ${next.label}`}
         onClick={() => setTheme(next.id)}
-        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground active:bg-foreground/[0.1] dark:hover:bg-white/[0.08] dark:active:bg-white/[0.13]"
+        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-ink/[0.09] hover:text-foreground active:bg-ink/[0.15]"
       >
         <AppearanceGlyph theme={active.id} size={18} />
       </button>
