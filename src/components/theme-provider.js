@@ -41,7 +41,7 @@ const resolve = (theme, systemDark) => (theme === "system" ? (systemDark ? "dark
 // whatever moves because of the change (a thumb sliding to the new choice)
 // still moves.
 // `choice` is what was picked (light, dark or system) and goes on <html> as
-// data-theme: Light and Dark are the petrol themes, System keeps the neutral one.
+// data-theme: Light and Dark are the petrol themes, Ghost mode (`system`) is black and white.
 function applyTheme(resolved, choice) {
   const root = window.document.documentElement
   const meta = document.querySelector('meta[name="theme-color"]')
@@ -75,7 +75,7 @@ export function ThemeProvider({
 
   const resolvedTheme = resolve(theme, systemDark)
 
-  // Covers the system theme changing underneath "Match system".
+  // Covers the system theme changing underneath "Ghost mode".
   useEffect(() => {
     applyTheme(resolvedTheme, theme)
   }, [resolvedTheme, theme])

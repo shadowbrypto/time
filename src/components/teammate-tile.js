@@ -28,7 +28,7 @@ function TeammateTileBase({ teammate, minutes, offset, dayShift, working, local 
     <li
       style={surface.style}
       className={cn(
-        "rounded-2xl border border-tile-line px-4 py-3.5",
+        "tile rounded-2xl border border-tile-line px-4 py-3.5",
         surface.dark ? "text-night-foreground" : "text-day-foreground"
       )}
     >

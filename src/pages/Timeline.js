@@ -82,7 +82,7 @@ function ViewSwitch({ value, onChange, counts }) {
       ref={groupRef}
       role="group"
       aria-label="Arrange teammates"
-      className="relative inline-flex shrink-0 rounded-full border border-tile-line bg-surface p-[3px]"
+      className="tile relative inline-flex shrink-0 rounded-full border border-tile-line bg-surface p-[3px]"
     >
       {views.map((view) => (
         <button
@@ -300,7 +300,7 @@ function Timeline() {
             // then handle and role).
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] items-start gap-3">
               {groups.map((group) => (
-                <li key={group.key} className="overflow-hidden rounded-2xl border border-tile-line bg-surface">
+                <li key={group.key} className="tile overflow-hidden rounded-2xl border border-tile-line bg-surface">
                   <div className="relative h-[128px] text-white">
                     <ZoneMap
                       minutes={group.minutes}

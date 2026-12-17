@@ -9,14 +9,10 @@ import { useEffect, useRef } from "react"
   whether it stands for two people or twelve.
 */
 
-// At most this many names, then a count.
-const NAMED = 5
-
-// "Thabo and Lucien", "Thabo, Lucien, Priya, Kai, Mateo and 7 more".
+// Every name, never a count: the line answers "who?", so it must not hide
+// anyone behind a second "and N more". It wraps if it has to.
 export function othersLine(people) {
-  const names = people.slice(0, NAMED).map((person) => person.name)
-  const rest = people.length - names.length
-  if (rest > 0) return `${names.join(", ")} and ${rest} more`
+  const names = people.map((person) => person.name)
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] || ""
 }
 

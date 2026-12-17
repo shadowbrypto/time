@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { NavLink } from "react-router-dom"
-import { Monitor, Moon, PanelLeft, Sun } from "lucide-react"
+import { Ghost, Moon, PanelLeft, Sun } from "lucide-react"
 import { cn } from "../lib/utils"
 import { clockParts, shortPlace, useNow } from "../lib/time"
 import { useViewerPlace } from "../lib/viewer-place"
@@ -20,7 +20,8 @@ const menuItems = [
 const themes = [
   { id: "light", label: "Light", icon: Sun },
   { id: "dark", label: "Dark", icon: Moon },
-  { id: "system", label: "Match system", icon: Monitor },
+  // Black and white, following the device's light or dark setting.
+  { id: "system", label: "Ghost mode", icon: Ghost },
 ]
 
 const collapsedKey = "timetosync-sidebar-collapsed"
@@ -87,14 +88,15 @@ const trimmedClip = `${trimmed} supports-[text-box:trim-both_cap_alphabetic]:-mb
 const row = "flex h-11 w-full items-center rounded-full text-[16px] font-medium transition-colors"
 
 // Hover is a whisper, selection is a statement. A hovered row only warms its
-// text to full strength over a faint tint of the selected row's own fill
-// (`ink`, so it is the theme's colour and never a plain grey), so hovering never looks like a second selection, and rows stand 8px
+// text to full strength over a faint tint of the accent (`now`: petrol or
+// aqua, so it reads as the theme's colour and not as grey; plain ink in Ghost
+// mode), so hovering never looks like a second selection, and rows stand 8px
 // apart so the tint never touches the selected pill. Icon buttons get the
 // same tint as a small disc behind the glyph instead of a grey square.
-const rowHover = "text-muted-foreground hover:bg-ink/[0.07] hover:text-foreground active:bg-ink/[0.12]"
+const rowHover = "text-muted-foreground hover:bg-now/[0.1] hover:text-foreground active:bg-now/[0.16]"
 const iconButton = "group text-muted-foreground transition-colors hover:text-foreground"
 const iconDisc =
-  "flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-ink/[0.09] group-active:bg-ink/[0.15]"
+  "flex h-8 w-8 items-center justify-center rounded-full transition-colors group-hover:bg-now/[0.12] group-active:bg-now/[0.2]"
 const iconCell = "flex h-11 w-11 shrink-0 items-center justify-center"
 
 // Desktop: a floating panel that narrows to icons.
@@ -173,7 +175,7 @@ export function Sidebar({ className }) {
                 collapsed && "group-hover/logo:opacity-100 group-focus-visible/logo:opacity-100"
               )}
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink/[0.09]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-now/[0.12]">
                 <PanelLeft {...utilityIcon} />
               </span>
             </span>
@@ -208,9 +210,9 @@ export function Sidebar({ className }) {
               className={({ isActive }) =>
                 cn(
                   row,
-                  // The page you are on is an ink pill, like every other
-                  // choice in the app (the view switch, the map's filter).
-                  isActive ? "bg-ink text-ink-foreground" : rowHover
+                  // The page you are on is a quiet pill: the page's own
+                  // ground with a hairline, like a key held down. No accent.
+                  isActive ? "bg-background text-foreground ring-1 ring-inset ring-border" : rowHover
                 )
               }
             >
@@ -385,8 +387,8 @@ export function TabBar() {
 
 // Phone: the app's name and the appearance switch, above the page. Tabs are
 // for destinations, so the switch does not live in the tab bar. Like the
-// collapsed sidebar's button, it steps through all three choices, so "Match
-// system" can be chosen again.
+// collapsed sidebar's button, it steps through all three choices, so "Ghost
+// mode" can be chosen again.
 export function MobileBar() {
   const { theme, setTheme } = useTheme()
   const { setSlot } = useBar()
@@ -427,7 +429,7 @@ export function MobileBar() {
         type="button"
         aria-label={`Appearance: ${active.label}. Switch to ${next.label}`}
         onClick={() => setTheme(next.id)}
-        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-ink/[0.09] hover:text-foreground active:bg-ink/[0.15]"
+        className="hit-target -mr-2 flex h-10 w-10 items-center justify-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-now/[0.12] hover:text-foreground active:bg-now/[0.2]"
       >
         <AppearanceGlyph theme={active.id} size={18} />
       </button>
@@ -449,16 +451,16 @@ export function PhoneClock({ className }) {
       <div className="flex">
         <SectionTitle id="your-time-heading">Your time</SectionTitle>
       </div>
-      <div className="relative flex h-[104px] items-center gap-3 overflow-hidden rounded-2xl border border-tile-line bg-surface px-4">
-        <SideArt coordinates={coordinates} className="pointer-events-none absolute -right-12 bottom-0" />
-        {city && <CityCode code={shortPlace(city)} minutes={minutes} size={72} className="relative" />}
-        <div className="relative flex h-[72px] min-w-0 flex-col justify-between py-1">
-          <p className="truncate text-[12px] leading-none text-muted-foreground">{place}</p>
+      <div className="tile relative flex h-[124px] items-center gap-4 overflow-hidden rounded-2xl border border-tile-line bg-surface px-4">
+        <SideArt coordinates={coordinates} className="pointer-events-none absolute -right-24 bottom-0 origin-bottom scale-[1.18]" />
+        {city && <CityCode code={shortPlace(city)} minutes={minutes} size={86} className="relative" />}
+        <div className="relative flex h-[86px] min-w-0 flex-col justify-between py-1">
+          <p className="truncate text-[16px] leading-none text-muted-foreground">{place}</p>
           <p className="flex items-baseline gap-1 leading-none">
             <span className="time-numerals text-[32px] font-light tracking-[-0.02em]">{digits}</span>
             {period && <span className="text-[12px] font-medium">{period}</span>}
           </p>
-          <p className="truncate text-[12px] leading-none text-muted-foreground">{dateFormat.format(now)}</p>
+          <p className="truncate text-[16px] leading-none text-muted-foreground">{dateFormat.format(now)}</p>
         </div>
       </div>
     </section>

@@ -28,7 +28,7 @@ function PresenceGroup({ label, people, working }) {
     <div
       role="group"
       aria-label={`${people.length} ${label.toLowerCase()}: ${people.map((p) => p.name).join(", ")}`}
-      className="flex min-h-[40px] max-w-full items-center gap-2.5 rounded-full border border-tile-line bg-surface py-[5px] pl-3.5 pr-[5px] max-sm:w-full"
+      className="tile flex min-h-[40px] max-w-full items-center gap-2.5 rounded-full border border-tile-line bg-surface py-[5px] pl-3.5 pr-[5px] max-sm:w-full"
     >
       <span
         aria-hidden="true"

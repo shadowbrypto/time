@@ -29,7 +29,7 @@ Exact values are listed at the end, apart from the principles, because values be
 ## 2. Colour is information
 
 - **[said]** A theme can be built from one accent hue: Light and Dark here are shades of petrol, each designed separately rather than one inverted into the other; System stays neutral.
-- **[built]** The accent (petrol in Light and Dark; the System theme is pure black and white and uses its ink instead) means "now" and "what you picked", nothing else. Green means "in working hours", nothing else. Someone off gets the same dot in grey.
+- **[built]** The accent (petrol in Light and Dark; Ghost mode is pure black and white and uses its ink instead) means "now" and "what you picked", nothing else. Green means "in working hours", nothing else. Someone off gets the same dot in grey.
 - **[said]** A status mark must not repeat itself or sit where it has no job: the grey dot beside the time in the map's hover card was removed as "not the right design standard", because the pin already says it.
 - **[built]** No per-role colours, no decorative gradients, no emoji as icons. The older version of the app had coloured role badges; the redesign removed them.
 - **[built]** A surface's lightness is data: a teammate's card is the time of day where they are (night, dawn or dusk, day).

@@ -634,7 +634,7 @@ function Scheduler() {
                 className={cn(
                   "flex min-w-0 flex-col items-center gap-1.5 rounded-xl py-1 text-[12px] font-medium transition-[background-color,box-shadow]",
                   "sm:h-11 sm:shrink-0 sm:flex-row sm:gap-2 sm:rounded-full sm:bg-surface sm:py-0 sm:pl-1.5 sm:pr-3.5 sm:text-[16px]",
-                  selected ? "sm:shadow-[inset_0_0_0_2px_hsl(var(--now))]" : "sm:hover:bg-accent"
+                  selected ? "sm:shadow-[inset_0_0_0_2px_hsl(var(--now))]" : "sm:tile sm:hover:bg-accent"
                 )}
               >
                 <span

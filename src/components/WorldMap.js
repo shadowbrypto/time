@@ -321,7 +321,7 @@ function WorldMap({ now, people }) {
     <div>
       <div ref={wrapRef} className="relative" onPointerMove={trackPointer} onPointerLeave={releasePointer}>
         <div
-          className="relative overflow-hidden rounded-2xl border border-tile-line bg-surface"
+          className="tile relative overflow-hidden rounded-2xl border border-tile-line bg-surface"
           style={{ aspectRatio: `${COLS} / ${ROWS}` }}
         >
           {status === "ready" && (

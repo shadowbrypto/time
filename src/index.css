@@ -8,7 +8,7 @@
   day), on tiles, on the Scheduler's tracks and on the map alike. Green only
   ever means "in working hours"; someone who is off gets the same dot in grey.
 
-  Three themes. The one below is "System": pure black and white, greys with no
+  Three themes. The one below is "Ghost mode" (stored as `system`, it follows the device): pure black and white, greys with no
   tint, and no accent at all, so "now" and what you have picked are drawn in
   the ink itself. The only colour is in the tiny marks (the working dot, your
   place on the globe) and in photographs and logos. Light and Dark, further
@@ -58,6 +58,8 @@
     --night-foreground: 0 0% 100%;
     --night-muted: 0 0% 76%;
     --tile-line: 0 0% 85% / 1;
+    /* Cards lie flat on a light page; on a dark one they are lifted (below). */
+    --tile-lift: 0 0 #0000;
     --map-line: 0 0% 62%;
     --map-off: 0 0% 56%;
   }
@@ -98,10 +100,13 @@
     --day: 0 0% 27%;
     --day-foreground: 0 0% 100%;
     --day-muted: 0 0% 72%;
-    --night: 0 0% 7%;
+    /* A night card is still the darkest card, but a clear step above the black
+       page, and every card catches light on its top edge over a soft shadow. */
+    --night: 0 0% 10.5%;
     --night-foreground: 0 0% 82%;
     --night-muted: 0 0% 58%;
-    --tile-line: 0 0% 18% / 1;
+    --tile-line: 0 0% 20% / 1;
+    --tile-lift: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.5), 0 10px 24px -14px rgb(0 0 0 / 0.9);
     --map-line: 0 0% 46%;
     --map-off: 0 0% 50%;
   }
@@ -119,7 +124,7 @@
   that lift toward teal as they come forward, text a cool off-white, and the
   accent turned into a luminous aqua, because a dark petrol would vanish there.
 
-  "System" keeps the theme above: pure black and white.
+  "Ghost mode" keeps the theme above: pure black and white.
 */
 @layer base {
   html[data-theme="light"] {
@@ -164,21 +169,21 @@
   html[data-theme="dark"] {
     --background: 200 50% 4.5%;
     --foreground: 184 32% 94%;
-    --surface: 197 36% 9%;
-    --card: 197 36% 9%;
+    --surface: 197 34% 11.5%;
+    --card: 197 34% 11.5%;
     --card-foreground: 184 32% 94%;
-    --popover: 196 30% 14%;
+    --popover: 196 30% 16%;
     --popover-foreground: 184 32% 94%;
     --primary: 183 72% 48%;
     --primary-foreground: 200 70% 7%;
-    --secondary: 196 26% 14%;
+    --secondary: 196 26% 16.5%;
     --secondary-foreground: 184 32% 94%;
-    --muted: 196 26% 14%;
+    --muted: 196 26% 16.5%;
     --muted-foreground: 190 16% 66%;
-    --accent: 195 24% 20%;
+    --accent: 195 24% 22%;
     --accent-foreground: 184 32% 94%;
-    --border: 196 22% 19%;
-    --input: 196 22% 19%;
+    --border: 196 22% 22%;
+    --input: 196 22% 22%;
     --ring: 184 32% 94%;
 
     --now: 183 72% 48%;
@@ -192,10 +197,12 @@
     --day: 193 20% 27%;
     --day-foreground: 184 32% 96%;
     --day-muted: 190 14% 74%;
-    --night: 200 44% 6.5%;
+    /* Night cards sit a clear step above the page (4.5%), not level with it. */
+    --night: 198 36% 11%;
     --night-foreground: 188 24% 84%;
     --night-muted: 190 12% 58%;
-    --tile-line: 196 24% 15% / 1;
+    --tile-line: 195 24% 21% / 1;
+    --tile-lift: inset 0 1px 0 hsl(184 60% 80% / 0.08), 0 1px 2px hsl(200 60% 2% / 0.6), 0 10px 24px -14px hsl(200 60% 2% / 0.9);
     --map-line: 192 12% 46%;
     --map-off: 192 8% 50%;
   }
@@ -277,7 +284,17 @@
   }
 }
 
-/* System is black and white: the sky-coloured grounds (the city code, the head
+/* A card: lifted off a dark page by a lit top edge and a soft shadow. */
+.tile {
+  box-shadow: var(--tile-lift);
+}
+@media (min-width: 640px) {
+  .sm\\:tile {
+    box-shadow: var(--tile-lift);
+  }
+}
+
+/* Ghost mode is black and white: the sky-coloured grounds (the city code, the head
    of a time-zone tile) lose their colour there and keep their light. */
 html[data-theme="system"] .sky-ground {
   filter: grayscale(1);
